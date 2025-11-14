@@ -1,8 +1,9 @@
 from datetime import datetime
-from typing import List
+from typing import List, Any
 
 from sqlalchemy import ForeignKey, Text, DateTime, Table, Column, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.dialects.postgresql import JSONB
 
 from src.enums.tasks import TaskStatusEnum
 from src.models.base import Base
@@ -15,6 +16,12 @@ task_categories_table = Table(
     Column("category_id", Integer, ForeignKey("task_categories_model.id"), primary_key=True),
 )
 
+task_template_categories_table = Table(
+    "task_template_categories",
+    Base.metadata,
+    Column("task_id", Integer, ForeignKey("tasks.id"), primary_key=True),
+    Column("category_id", Integer, ForeignKey("task_categories_model.id"), primary_key=True),
+)
 
 class TaskResponsible(Base):
     __tablename__ = "task_responsible"
@@ -71,4 +78,15 @@ class Task(Base):
 
 class TaskTemplate(Base):
     __tablename__ = "task_templates"
-    pass
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str]
+    description: Mapped[str] = mapped_column(Text(300))
+    due_delta: Mapped[datetime] = mapped_column(DateTime(timezone=True)) # То сколько вычитаем от времени поездки для этой задачи
+    active: Mapped[bool] = mapped_column(default=True)
+    conditions: Mapped[dict[str, Any]] = mapped_column(JSONB) # Условия для того чтобы мы генерировали таску или нет, соответствуют pydantic схеме
+
+    categories: Mapped[List["TaskCategory"]] = relationship(
+        secondary=task_template_categories_table,
+        lazy="selectin",
+    )
+
