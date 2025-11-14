@@ -100,7 +100,7 @@ async def refresh_token(
         200: {"description": "Данные успешно обновлены"},
         409: {"description": "Пользователь с таким email уже существует"},
     },
-    response_model=UserReadSchema
+    response_model=UserReadSchema,
 )
 async def update_user(
     update_data: UserUpdateSchema,
