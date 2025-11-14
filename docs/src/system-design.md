@@ -33,7 +33,8 @@
 	- Сервис авторизации/аутентификации
 	- Сервис уведомлений
 
-![system-context](../images/architecture-example.png)
+![context](/docs/images%20/architecture-example.png)
+
 
 ## 3. Компоненты системы и потоки данных
 
