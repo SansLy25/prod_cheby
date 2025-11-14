@@ -29,10 +29,10 @@
   script:
     - cp "$ENV_FILE" .env
 
-    - rsync -avz --delete --exclude=".git" --exclude=".gitlab-ci.yml" ./ $SSH_USER@$SSH_HOST:/home/student/
+    - rsync -avz --delete --exclude=".git" --exclude=".gitlab-ci.yml" ./ $SSH_USER@$SSH_HOST:/home/student/app
 
     - ssh $SSH_USER@$SSH_HOST "
-        cd /home/student/deploy/docker &&
+        cd /home/student/app/deploy/docker &&
         docker compose down &&
         docker compose -f docker-compose.prod.yml --env-file=../../.env up -d --build
       "
