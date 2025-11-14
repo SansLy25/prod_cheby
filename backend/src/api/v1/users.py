@@ -93,7 +93,7 @@ async def refresh_token(
 
 
 @router.patch(
-    "/",
+    "/profile",
     tags=["Пользователи"],
     description="Обновление данных текущего пользователя.",
     responses={
