@@ -111,4 +111,3 @@ async def update_user(
         ) from None
 
     return UserReadSchema.model_validate(updated, from_attributes=True)
-

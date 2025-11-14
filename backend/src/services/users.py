@@ -128,7 +128,6 @@ class UserService:
         return updated
 
 
-
 async def get_user_service(
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
     token_repository: Annotated[TokenRepository, Depends(get_token_repository)],
