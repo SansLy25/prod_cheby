@@ -3,7 +3,6 @@ from firebase_admin import credentials, messaging
 
 from src.settings import settings
 
-
 cred = credentials.Certificate(settings.path_to_fsm_creds)
 firebase_admin.initialize_app(cred)
 
