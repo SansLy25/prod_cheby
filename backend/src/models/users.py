@@ -10,5 +10,6 @@ class User(Base):
     first_name: Mapped[str]
     second_name: Mapped[str]
     email: Mapped[str] = mapped_column(unique=True)
+    fsm_token: Mapped[str | None]
     password_hash: Mapped[str]
     avatar_file_key: Mapped[str | None]
