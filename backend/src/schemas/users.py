@@ -45,7 +45,7 @@ class UserBaseSchema(BaseModel):
 class UserCreateSchema(UserBaseSchema):
     password: PasswordStr
     model_config = ConfigDict(from_attributes=True)
-    fsm_token: str
+    fsm_token: str | None = None
 
 
 class UserLoginSchema(BaseModel):
