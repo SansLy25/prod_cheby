@@ -16,7 +16,15 @@ class User(Base):
     password_hash: Mapped[str]
     avatar_file_key: Mapped[str | None]
 
-    owned_trips: Mapped[List["Trip"]] = relationship(back_populates="owner", lazy="selectin")
+    owned_trips: Mapped[List["Trip"]] = relationship(
+        back_populates="owner", lazy="selectin", cascade="all, delete-orphan"
+    )
     membered_trips: Mapped[List["Trip"]] = relationship(
         secondary=trip_members, back_populates="members", lazy="selectin"
+    )
+    responsible_for_tasks: Mapped[List["Task"]] = relationship(
+        secondary="task_responsible", back_populates="responsible_users", lazy="selectin"
+    )
+    task_association: Mapped[List["TaskResponsible"]] = relationship(
+        back_populates="user", lazy="selectin", cascade="all, delete-orphan"
     )
