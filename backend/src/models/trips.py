@@ -1,7 +1,6 @@
 from datetime import datetime
-from typing import List
 
-from sqlalchemy import ForeignKey, DateTime, func, String, Table, Column, Integer
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -32,7 +31,7 @@ class Trip(Base):
     kids_ages: Mapped[list[int]] = mapped_column(ARRAY(String))
 
     owner: Mapped["User"] = relationship(back_populates="owned_trips", lazy="selectin")
-    members: Mapped[List["User"]] = relationship(
+    members: Mapped[list["User"]] = relationship(
         secondary=trip_members, back_populates="membered_trips", lazy="selectin"
     )
-    tasks: Mapped[List["Task"]] = relationship(back_populates="trip", lazy="selectin", cascade="all, delete-orphan")
+    tasks: Mapped[list["Task"]] = relationship(back_populates="trip", lazy="selectin", cascade="all, delete-orphan")
