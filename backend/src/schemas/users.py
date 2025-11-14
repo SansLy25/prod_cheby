@@ -45,6 +45,7 @@ class UserBaseSchema(BaseModel):
 class UserCreateSchema(UserBaseSchema):
     password: PasswordStr
     model_config = ConfigDict(from_attributes=True)
+    fsm_token: str
 
 
 class UserLoginSchema(BaseModel):
@@ -59,3 +60,11 @@ class UserReadSchema(UserBaseSchema):
 class UserRegisterSchema(BaseModel):
     user: UserReadSchema
     tokens: TokenReadSchema
+
+
+class UserUpdateSchema(BaseModel):
+    first_name: str | None = None
+    second_name: str | None = None
+    email: EmailStr | None = None
+    fsm_token: str | None = None
+    avatar_file_key: str | None = None

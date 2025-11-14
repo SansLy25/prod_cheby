@@ -2,6 +2,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import firebase_admin
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -18,6 +19,9 @@ logging.basicConfig(level=logging.INFO)
 async def lifespan(_: FastAPI) -> AsyncIterator[None, None]:
     await connect_to_redis()
     await init_s3()
+
+    cred = firebase_admin.credentials.Certificate(settings.FSM_SETTINGS_PATH)
+    firebase_admin.initialize_app(cred)
     yield
 
 

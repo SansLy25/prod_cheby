@@ -86,3 +86,7 @@ async def refresh_token(
         return await user_service.refresh_token(token_data.refresh_token)
     except AccessError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Токен не действителен") from None
+
+
+@router.patch("/users/", tags=["Пользователи"], responses={200: {"description": "Данные успешно обновлены"}})
+async def update_user(user: Annotated[User, Depends(get_current_user)]) -> None: ...

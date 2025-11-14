@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     MINIO_HOST: str
     MINIO_BUCKET: str
 
-    FSM_SETTINGS_PATH: str = "../../../fsm_creds.json"
+    FSM_SETTINGS_PATH: str = "../../fsm_creds.json"
 
     @property
     def minio_endpoint(self) -> str:
