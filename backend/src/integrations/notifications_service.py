@@ -10,7 +10,7 @@ firebase_admin.initialize_app(cred)
 
 class NotificationService:
     @staticmethod
-    async def send_push(token: str, title: str, body: str) -> None:
+    async def send_push(token: str, body: str, title: str = "T-trip") -> None:
         notification = messaging.Notification(
             title=title,
             body=body,
