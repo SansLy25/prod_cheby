@@ -15,6 +15,9 @@
     - ansible-galaxy install -r $CI_PROJECT_DIR/deploy/ansible/requirements.yml
   script:
     - ansible-playbook -i $CI_PROJECT_DIR/deploy/ansible/inventory/hosts.ini $CI_PROJECT_DIR/deploy/ansible/playbook.yml
+  only:
+    - main
+
 
 .deploy_legacy:
   image: python:3.12
@@ -36,3 +39,5 @@
         docker compose down &&
         docker compose -f docker-compose.prod.yml --env-file=../../.env up -d --build
       "
+  only:
+    - main
