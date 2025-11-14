@@ -122,10 +122,10 @@ class UserService:
         if new_email and new_email != user.email:
             exists = await self.user_repository.get_by_email(new_email)
             if exists:
-                raise ConflictError("Пользователь с таким email уже существует")
+                msg = "Пользователь с таким email уже существует"
+                raise ConflictError(msg)
 
-        updated = await self.user_repository.update(user, update_data)
-        return updated
+        return await self.user_repository.update(user, update_data)
 
 
 async def get_user_service(

@@ -91,7 +91,6 @@ async def refresh_token(
 @router.patch(
     "/",
     tags=["Пользователи"],
-    response_model=UserReadSchema,
     responses={
         200: {"description": "Данные успешно обновлены"},
         409: {"description": "Пользователь с таким email уже существует"},
@@ -105,9 +104,6 @@ async def update_user(
     try:
         updated = await user_service.update_user(user, update_data)
     except ConflictError:
-        raise HTTPException(
-            status_code=409,
-            detail="Пользователь с таким email уже существует"
-        ) from None
+        raise HTTPException(status_code=409, detail="Пользователь с таким email уже существует") from None
 
     return UserReadSchema.model_validate(updated, from_attributes=True)
