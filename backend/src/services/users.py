@@ -11,7 +11,7 @@ from src.models.users import User
 from src.repositories.tokens import TokenRepository, get_token_repository
 from src.repositories.users import UserRepository, get_user_repository
 from src.schemas.tokens import TokenReadSchema
-from src.schemas.users import UserCreateSchema, UserLoginSchema, UserReadSchema, UserRegisterSchema
+from src.schemas.users import UserCreateSchema, UserLoginSchema, UserReadSchema, UserRegisterSchema, UserUpdateSchema
 from src.settings import settings
 
 
@@ -113,6 +113,19 @@ class UserService:
             raise AccessError
 
         return await self.user_repository.get_by_email(payload.sub)
+
+    async def update_user(self, user: User, update_data: UserUpdateSchema) -> User:
+        """
+        Изменения данных пользователя
+        """
+        new_email = update_data.get("email")
+        if new_email and new_email != user.email:
+            exists = await self.user_repository.get_by_email(new_email)
+            if exists:
+                msg = "Пользователь с таким email уже существует"
+                raise ConflictError(msg)
+
+        return await self.user_repository.update(user, update_data)
 
 
 async def get_user_service(
