@@ -27,9 +27,7 @@
     - ssh-agent sh -c "ssh-add ~/.ssh/id_rsa"
     - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
   script:
-    - cp "$ANSIBLE_SECRETS" deploy/ansible/secrets.yml
     - cp "$ENV_FILE" .env
-    - cp "$ANSIBLE_HOSTS" deploy/ansible/inventory/hosts.ini
 
     - rsync -avz --delete --exclude=".git" --exclude=".gitlab-ci.yml" ./ $SSH_USER@$SSH_HOST:/srv/app/
 
