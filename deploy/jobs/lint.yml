@@ -3,8 +3,6 @@
   image: registry.gitlab.com/pipeline-components/ruff:latest
   before_script:
     - cd backend
-  only:
-    - main
 
 ruff_lint:
   extends: .ruff_lint_base
