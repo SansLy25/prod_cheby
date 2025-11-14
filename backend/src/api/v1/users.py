@@ -17,6 +17,7 @@ router = APIRouter(prefix="/users")
     "/auth/register",
     tags=["Пользователи"],
     status_code=status.HTTP_201_CREATED,
+    description="Регистрация нового пользователя. Возвращает данные пользователя и токен.",
     responses={
         201: {"description": "Успешная регистрация и возврат пользователя с токеном."},
         409: {"description": "Пользователь с такой электронной почтой уже зарегистрирован."},
@@ -39,6 +40,7 @@ async def register(
 @router.post(
     "/auth/login",
     tags=["Пользователи"],
+    description="Вход пользователя по email и паролю. Возвращает токен доступа.",
     responses={
         200: {"description": "Успешный вход и возврат токена доступа."},
         404: {"description": "Пользователь с таким email не найден."},
@@ -61,6 +63,7 @@ async def login(
 @router.get(
     "/profile",
     tags=["Пользователи"],
+    description="Получение профиля текущего авторизованного пользователя.",
     response_model=UserReadSchema,
     responses={
         200: {"description": "Успешный возврат данных текущего пользователя."},
@@ -74,8 +77,9 @@ async def profile(user: Annotated[User, Depends(get_current_user)]) -> User:
 @router.post(
     "/token/refresh",
     tags=["Пользователи"],
+    description="Обновление токенов пользователя. Старый refresh токен становится недействительным.",
     responses={
-        200: {"description": "Успешное обновление токенов, старый rerfesh больше не будет работать."},
+        200: {"description": "Успешное обновление токенов."},
         401: {"description": "Токен не действителен"},
     },
 )
@@ -91,19 +95,19 @@ async def refresh_token(
 @router.patch(
     "/",
     tags=["Пользователи"],
+    description="Обновление данных текущего пользователя."
     responses={
         200: {"description": "Данные успешно обновлены"},
         409: {"description": "Пользователь с таким email уже существует"},
     },
+    response_model=UserReadSchema
 )
 async def update_user(
     update_data: UserUpdateSchema,
     user: Annotated[User, Depends(get_current_user)],
     user_service: Annotated[UserService, Depends(get_user_service)],
-) -> UserReadSchema:
+) -> User:
     try:
-        updated = await user_service.update_user(user, update_data)
+        return await user_service.update_user(user, update_data)
     except ConflictError:
         raise HTTPException(status_code=409, detail="Пользователь с таким email уже существует") from None
-
-    return UserReadSchema.model_validate(updated, from_attributes=True)
