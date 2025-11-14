@@ -1,6 +1,8 @@
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import List
 
 from src.models.base import Base
+from src.models.trips import trip_members
 
 
 class User(Base):
@@ -13,3 +15,8 @@ class User(Base):
     fsm_token: Mapped[str | None]
     password_hash: Mapped[str]
     avatar_file_key: Mapped[str | None]
+
+    owned_trips: Mapped[List["Trip"]] = relationship(back_populates="owner", lazy="selectin")
+    membered_trips: Mapped[List["Trip"]] = relationship(
+        secondary=trip_members, back_populates="members", lazy="selectin"
+    )
