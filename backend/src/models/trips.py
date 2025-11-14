@@ -26,9 +26,7 @@ class Trip(Base):
     destination_type: Mapped[DestinationTypeEnum | None]
     city: Mapped[str | None]
     country: Mapped[str | None]
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
     transport: Mapped[TravelTypeEnum]
     with_kids: Mapped[bool]
     kids_ages: Mapped[list[int]] = mapped_column(ARRAY(String))
@@ -37,6 +35,4 @@ class Trip(Base):
     members: Mapped[List["User"]] = relationship(
         secondary=trip_members, back_populates="membered_trips", lazy="selectin"
     )
-    tasks: Mapped[List["Task"]] = relationship(
-        back_populates="trip", lazy="selectin", cascade="all, delete-orphan"
-    )
+    tasks: Mapped[List["Task"]] = relationship(back_populates="trip", lazy="selectin", cascade="all, delete-orphan")

@@ -23,6 +23,7 @@ task_template_categories_table = Table(
     Column("category_id", Integer, ForeignKey("task_categories_model.id"), primary_key=True),
 )
 
+
 class TaskResponsible(Base):
     __tablename__ = "task_responsible"
 
@@ -81,12 +82,15 @@ class TaskTemplate(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str]
     description: Mapped[str] = mapped_column(Text)
-    due_delta: Mapped[datetime] = mapped_column(DateTime(timezone=True)) # То сколько вычитаем от времени поездки для этой задачи
+    due_delta: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )  # То сколько вычитаем от времени поездки для этой задачи
     active: Mapped[bool] = mapped_column(default=True)
-    conditions: Mapped[dict[str, Any]] = mapped_column(JSONB) # Условия для того чтобы мы генерировали таску или нет, соответствуют pydantic схеме
+    conditions: Mapped[dict[str, Any]] = mapped_column(
+        JSONB
+    )  # Условия для того чтобы мы генерировали таску или нет, соответствуют pydantic схеме
 
     categories: Mapped[List["TaskCategory"]] = relationship(
         secondary=task_template_categories_table,
         lazy="selectin",
     )
-
