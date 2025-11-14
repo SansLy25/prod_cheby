@@ -7,7 +7,7 @@ from src.core.error import AccessError, ConflictError, NotFoundError
 from src.dependencies.users import get_current_user
 from src.models.users import User
 from src.schemas.tokens import RefreshTokenSchema, TokenReadSchema
-from src.schemas.users import UserCreateSchema, UserLoginSchema, UserReadSchema, UserRegisterSchema
+from src.schemas.users import UserCreateSchema, UserLoginSchema, UserReadSchema, UserRegisterSchema, UserUpdateSchema
 from src.services.users import UserService, get_user_service
 
 router = APIRouter(prefix="/users")
@@ -88,5 +88,27 @@ async def refresh_token(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Токен не действителен") from None
 
 
-@router.patch("/users/", tags=["Пользователи"], responses={200: {"description": "Данные успешно обновлены"}})
-async def update_user(user: Annotated[User, Depends(get_current_user)]) -> None: ...
+@router.patch(
+    "/",
+    tags=["Пользователи"],
+    response_model=UserReadSchema,
+    responses={
+        200: {"description": "Данные успешно обновлены"},
+        409: {"description": "Пользователь с таким email уже существует"},
+    },
+)
+async def update_user(
+    update_data: UserUpdateSchema,
+    user: Annotated[User, Depends(get_current_user)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
+) -> UserReadSchema:
+    try:
+        updated = await user_service.update_user(user, update_data)
+    except ConflictError:
+        raise HTTPException(
+            status_code=409,
+            detail="Пользователь с таким email уже существует"
+        ) from None
+
+    return UserReadSchema.model_validate(updated, from_attributes=True)
+
