@@ -18,7 +18,7 @@ task_categories_table = Table(
 task_template_categories_table = Table(
     "task_template_categories",
     Base.metadata,
-    Column("task_id", Integer, ForeignKey("tasks.id"), primary_key=True),
+    Column("task_template_id", Integer, ForeignKey("task_templates.id"), primary_key=True),
     Column("category_id", Integer, ForeignKey("task_categories_model.id"), primary_key=True),
 )
 
@@ -93,3 +93,4 @@ class TaskTemplate(Base):
         secondary=task_template_categories_table,
         lazy="selectin",
     )
+
