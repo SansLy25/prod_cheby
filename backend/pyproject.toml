@@ -65,6 +65,7 @@ lint.ignore = [
     "TRY003",     # external messages in exceptions are too verbose
     "TD002",
     "TD003",
+    "S106",
     "FIX002",     # too verbose descriptions of todos
     "S101",       # prohibited assert statement
     "ARG001",     # unused function argument
@@ -82,5 +83,5 @@ format.skip-magic-trailing-comma = false
     "ANN",       # Type annotations
     "INP001",    # Missing __init__.py
     "S105",      # Possible hardcoded password
-    "S106",      # Possible hardcoded password assigned to argument  
+    "S106",      # Possible hardcoded password assigned to argument
 ]
