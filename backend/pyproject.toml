@@ -81,7 +81,7 @@ format.skip-magic-trailing-comma = false
 "alembic/*" = ["INP001"]
 "tests/*" = [
     "ANN",       # Type annotations
-    "INP001",    # Missing __init__.py
+    "INP001",
     "S105",      # Possible hardcoded password
     "S106",      # Possible hardcoded password assigned to argument
 ]
