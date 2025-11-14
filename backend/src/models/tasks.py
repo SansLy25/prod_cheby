@@ -93,4 +93,3 @@ class TaskTemplate(Base):
         secondary=task_template_categories_table,
         lazy="selectin",
     )
-
