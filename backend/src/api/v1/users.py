@@ -95,7 +95,7 @@ async def refresh_token(
 @router.patch(
     "/",
     tags=["Пользователи"],
-    description="Обновление данных текущего пользователя."
+    description="Обновление данных текущего пользователя.",
     responses={
         200: {"description": "Данные успешно обновлены"},
         409: {"description": "Пользователь с таким email уже существует"},
