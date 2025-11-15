@@ -1,17 +1,17 @@
 import aiohttp
-from src.settings import settings
+
 from src.schemas.geo import GeoResponseSchema
+from src.settings import settings
 
 
 class GeoService:
-
     @staticmethod
-    async def get_coordinates(county: str = '', city: str = '') -> GeoResponseSchema | None:
+    async def get_coordinates(county: str = "", city: str = "") -> GeoResponseSchema | None:
         async with aiohttp.ClientSession() as session:
             params = {
-                'county': county,
-                'city': city,
-                'API_KEY': settings.GEO_API_KEY,
+                "county": county,
+                "city": city,
+                "API_KEY": settings.GEO_API_KEY,
             }
             base_url = settings.GEO_API_URL
 
@@ -24,5 +24,3 @@ class GeoService:
                 lat = float(data[0]["lat"])
                 lon = float(data[0]["lon"])
                 return GeoResponseSchema(lat=lat, lon=lon)
-
-
