@@ -4,9 +4,10 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from src.core.db.dependencies import SessionDep
-from src.models import User, TaskTemplate, Task
+from src.models import Task, TaskTemplate, User
 from src.models.trips import Trip
 from src.repositories.base import BaseRepository
 from src.repositories.users import UserRepository, get_user_repository
@@ -69,6 +70,11 @@ class TripRepository(BaseRepository[Trip]):
 
 class TaskTemplateRepository(BaseRepository[TaskTemplate]):
     model = TaskTemplate
+
+    async def all(self) -> Sequence[TaskTemplate]:
+        stmt = select(self.model).options(selectinload(TaskTemplate.categories))
+        result = await self.session.scalars(stmt)
+        return result.all()
 
 
 async def get_task_template_repository(

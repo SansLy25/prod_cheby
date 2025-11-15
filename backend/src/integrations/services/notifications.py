@@ -10,4 +10,3 @@ class NotificationService:
         )
 
         messaging.send(message)
-

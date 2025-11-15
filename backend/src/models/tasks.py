@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 
 from asyncpg.pgproto.pgproto import timedelta
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Table, Text, Interval
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Interval, Table, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

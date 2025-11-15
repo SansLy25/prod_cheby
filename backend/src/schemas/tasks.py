@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel
 
 from src.enums.tasks import TaskStatusEnum
-from src.enums.trips import TravelTypeEnum, DestinationTypeEnum, TravelPurposeEnum
+from src.enums.trips import DestinationTypeEnum, TravelPurposeEnum, TravelTypeEnum
 
 
 class TaskBaseSchema(BaseModel):
@@ -25,7 +25,7 @@ class TaskReadSchema(BaseModel):
     title: str
     description: str
     due_time: datetime
-
+    categories: list[TaskCategorySchema]
 
 
 class TaskTemplateCondition(BaseModel):
@@ -35,9 +35,9 @@ class TaskTemplateCondition(BaseModel):
     max_age_kids: int | None = None
     max_temperature: int | None = None
     min_temperature: int | None = None
-    max_precipitation: int | None = None # максимальные среосадки (максимальное значение впринципе 100, минимальное 0), климатические данные на освнове даннных прошлых лет)
-    min_precipitation: int | None = None # минимальные осадки
-    purpose_types: list[TravelPurposeEnum] | None = None# цели поездки
+    max_precipitation: int | None = None
+    min_precipitation: int | None = None
+    purpose_types: list[TravelPurposeEnum] | None = None
     destination_type: DestinationTypeEnum | None = None
     transport_types: list[TravelTypeEnum] | None = None
     city: str | None = None
@@ -46,5 +46,4 @@ class TaskTemplateCondition(BaseModel):
     max_timedelta_to_start_trip: timedelta | None = None
     max_duration_trip: timedelta | None = None
     min_duration_trip: timedelta | None = None
-    return_trip: bool | None = None # если указано то шаблон может быть применим для поездки обратно домой (например собрать вещи подходит, а вот взять визу нет)
-
+    return_trip: bool | None = None

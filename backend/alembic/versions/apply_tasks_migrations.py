@@ -1,12 +1,12 @@
 import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
-from alembic import op
-from sqlalchemy.sql import table, column
-from sqlalchemy import Integer, String, Boolean, Text, DateTime, Interval
+from sqlalchemy import Boolean, Integer, Interval, String, Text, text
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.sql import column, table
 
+from alembic import op
 
 revision = "seed_task_templates"
 down_revision = "8f7f7e7d8c3c"
@@ -17,16 +17,7 @@ depends_on = None
 # -------------------------------
 #   NEW due_delta parser
 # -------------------------------
-def parse_due_delta(value: str) -> datetime:
-    """
-    Формат строки: '-3H -30M 2D'
-    Порядок не важен.
-    Можно указывать только часть ('5H' или '-2D', etc).
-    """
-
-    if not isinstance(value, str):
-        raise ValueError(f"due_delta must be string, got {type(value)}")
-
+def parse_due_delta(value: str) -> timedelta:
     parts = value.strip().split()
 
     days = 0
@@ -42,14 +33,11 @@ def parse_due_delta(value: str) -> datetime:
             hours += int(p[:-1])
         elif p.endswith("M"):
             minutes += int(p[:-1])
-        else:
-            raise ValueError(f"Invalid due_delta part: {part}")
 
-    delta = timedelta(days=days, hours=hours, minutes=minutes)
-    return delta
+    return timedelta(days=days, hours=hours, minutes=minutes)
 
 
-def upgrade():
+def upgrade() -> None:
     conn = op.get_bind()
 
     task_template_table = table(
@@ -80,22 +68,16 @@ def upgrade():
     data = json.loads(seed_file.read_text(encoding="utf-8"))
 
     for tpl in data:
-
         # ---- categories ----
         category_ids = []
         for cat_name in tpl.get("categories", []):
-            res = conn.execute(
-                task_category_table.select().where(
-                    task_category_table.c.name == cat_name
-                )
-            ).fetchone()
+            res = conn.execute(task_category_table.select().where(task_category_table.c.name == cat_name)).fetchone()
 
             if res:
                 cid = res.id
             else:
                 cid = conn.execute(
-                    task_category_table.insert()
-                    .returning(task_category_table.c.id),
+                    task_category_table.insert().returning(task_category_table.c.id),
                     {"name": cat_name},
                 ).scalar()
 
@@ -103,8 +85,7 @@ def upgrade():
 
         # ---- task template ----
         tpl_id = conn.execute(
-            task_template_table.insert()
-            .returning(task_template_table.c.id),
+            task_template_table.insert().returning(task_template_table.c.id),
             {
                 "title": tpl["title"],
                 "description": tpl["description"],
@@ -112,7 +93,7 @@ def upgrade():
                 "due_delta": parse_due_delta(tpl["due_delta"]),
                 "active": tpl.get("active", True),
                 "conditions": tpl.get("conditions", {}),
-                "is_common": tpl["is_common"]
+                "is_common": tpl["is_common"],
             },
         ).scalar()
 
@@ -124,10 +105,7 @@ def upgrade():
             )
 
 
-from sqlalchemy import text
-
-def downgrade():
+def downgrade() -> None:
     conn = op.get_bind()
     conn.execute(text("DELETE FROM task_template_categories"))
     conn.execute(text("DELETE FROM task_templates"))
-
