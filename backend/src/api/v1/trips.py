@@ -38,7 +38,6 @@ async def create_trip(
 @router.get(
     "/",
     response_model=list[TripRead],
-    status_code=status.HTTP_201_CREATED,
     description="Получение своих путешествий.",
     responses={
         200: {"description": "Успешное получение путешествия."},
