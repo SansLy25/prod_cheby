@@ -84,6 +84,7 @@ format.skip-magic-trailing-comma = false
 "tests/*" = [
     "ANN",       # Type annotations
     "INP001",
+    "PLR2004",
     "S105",      # Possible hardcoded password
     "S106",      # Possible hardcoded password assigned to argument
 ]

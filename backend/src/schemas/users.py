@@ -52,7 +52,6 @@ class UserCreateSchema(UserBaseSchema):
     fsm_token: str | None = None
 
 
-
 class UserLoginSchema(BaseModel):
     email: EmailStr
     password: str

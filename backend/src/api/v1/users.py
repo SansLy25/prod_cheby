@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, status
@@ -7,8 +8,14 @@ from src.core.error import AccessError, ConflictError, NotFoundError
 from src.dependencies.users import get_current_user
 from src.models.users import User
 from src.schemas.tokens import RefreshTokenSchema, TokenReadSchema
-from src.schemas.users import UserCreateSchema, UserLoginSchema, UserReadSchema, UserRegisterSchema, UserUpdateSchema, \
-    UserPublicReadSchema
+from src.schemas.users import (
+    UserCreateSchema,
+    UserLoginSchema,
+    UserPublicReadSchema,
+    UserReadSchema,
+    UserRegisterSchema,
+    UserUpdateSchema,
+)
 from src.services.users import UserService, get_user_service
 
 router = APIRouter(prefix="/users")
@@ -123,5 +130,5 @@ async def update_user(
 async def get_users(
     user_service: Annotated[UserService, Depends(get_user_service)],
     email_search_string: str = Query(),
-) -> list[User]:
+) -> Sequence[User]:
     return await user_service.get_user_with_search(email_search_string)

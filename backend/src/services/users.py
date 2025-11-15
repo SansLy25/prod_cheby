@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 from datetime import timedelta
 from typing import Annotated
 
@@ -127,7 +128,7 @@ class UserService:
 
         return await self.user_repository.update(user, update_data)
 
-    async def get_user_with_search(self, email_search_string):
+    async def get_user_with_search(self, email_search_string: str) -> Sequence[User]:
         return await self.user_repository.get_by_contains_in_email(email_search_string, 10)
 
 
