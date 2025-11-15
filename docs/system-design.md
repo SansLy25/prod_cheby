@@ -39,51 +39,21 @@
 ### Масштабирование
 
 - Для реализации требований целевого проекта необходимо
-	- тут пока тоже пусто 
+	- Улучшить качество и количество задач в чек-листе
+    - Интегрироваться с какой ни-будь экосистемой
+    - Учитывать особенности пользователя при составлении списка задач
 
 ### Схемы бизнес-процессов
 
-#### Учитель задает ДЗ
+#### Пользователь хочет получить чек лист для предстоящей поездки
 
-- Для уменьшения количества перезаписывания файлов с картинками Frontend загружает картинки напрямую в S3
-- Необходимо реализовать SSE или WS для уведомления пользователя об окончании загрузки ДЗ
-
-```mermaid
-sequenceDiagram
-  actor Teacher
-  participant Frontend
-  participant Backend
-  participant Database@{ "type" : "database" }
-  participant S3@{ "type" : "database" }
-
-  Teacher ->> Frontend: Add Homework<br>Student, Text, Images
-  Frontend -->> Teacher: In Progress...
-  Frontend ->> Backend: Get presigned url
-  Backend ->> S3: generate_presigned_url
-  S3 -->> Backend: presigned_url
-  Backend -->> Frontend: presigned_url
-  Frontend ->> S3: Upload image
-  S3 -->> Frontend: Ok
-  Frontend ->> Backend: Send Homework<br>StudentId, Text, ImageUrls
-  Backend ->> Database: Save Homework
-  Backend -->> Frontend: Ok
-  Frontend -->> Teacher: Ok
-```
+![context](/docs/images%20/user_route.svg)
+С тёмной темой ничего не видно(
 
 ## 4. API, модель данных
 
 ### API
-```
-GET: /api/presigned-url
-```
-```
-POST: /api/homework
-{
-	StudentId
-	Text
-	ImageUrl[]
-}
-```
+- Ссылка на swagger - http://team-16-e6xosntz.hack.prodcontest.ru/api/docs
 
 ### Database
 
@@ -106,12 +76,19 @@ erDiagram
 
 ## 5. Выбор конкретных технологий
 
-- Языки и стеки для Frontend
-- Языки и стеки для Backend
-- Реализации БД
+- Mobile: 
+  - Kotlin (перспектива перехода на kmm)
+  - Jetpack compose (перспектива перехода на kmm)
+  - Ktor (в отличии от популярного retrofit2 полностью написан на kotlin)
+  - Room (самый надежный и документированный фреймворк для работы с БД)
+- Backend
+  - Python (скорость разработки, большое количество готовых решений)
+  - Fastapi (асинхронность, простота в работе со сторонними сервисами (бд, кэш)))
+- DataBase
+  - Postgres (популярность, скорость)
 
 ## 6. Компоненты
 
 ### Backend
 
-![containers](images/components.png)
+![context](/docs/images%20/back_view.svg)

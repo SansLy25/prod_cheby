@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor User
+    participant Mobile
+    participant Backend
+    participant ClimateAPI as Climate API
+    participant GeoAPI as Geographical API
+    participant Database as Database @{ "type": "database" }
+
+    User ->> Mobile: Request checklist
+    Mobile ->> Backend: Fetch checklist data
+    Backend ->> ClimateAPI: Get climate info
+    ClimateAPI -->> Backend: Climate data
+
+    Backend ->> GeoAPI: Get location info
+    GeoAPI -->> Backend: Coordinates / region data
+
+    Backend ->> Database: Read stored checklist rules
+    Database -->> Backend: Checklist base data
+
+    Backend -->> Mobile: Final checklist<br>(summarized result)
+    Mobile -->> User: Display checklist
