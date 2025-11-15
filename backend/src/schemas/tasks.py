@@ -9,6 +9,7 @@ class TaskBaseSchema(BaseModel):
     trip_id: int
     title: str
     description: str
+    why_is_important: str | None = None
     due_time: datetime
 
 
