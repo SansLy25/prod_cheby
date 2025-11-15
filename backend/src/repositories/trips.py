@@ -20,7 +20,6 @@ class TripRepository(BaseRepository[Trip]):
         super().__init__(session)
         self.user_repository = user_repository
 
-
     async def create(self, data: TripCreate, owner_id: int) -> Trip:
         member_ids = data.members_ids or []
         member_ids.append(owner_id)
@@ -28,10 +27,10 @@ class TripRepository(BaseRepository[Trip]):
 
         trip_dict = data.model_dump(exclude={"members_ids"})
         trip_dict["owner_id"] = owner_id
-        
+
         instance = self.model(**trip_dict)
         instance.members.extend(members)
-        
+
         self.session.add(instance)
         await self.session.commit()
         await self.session.refresh(instance)
@@ -39,14 +38,14 @@ class TripRepository(BaseRepository[Trip]):
 
     async def update(self, instance: Trip, data: TripUpdate) -> Trip:
         update_dict = data.model_dump(exclude_unset=True, exclude={"members_ids"})
-        
+
         for key, value in update_dict.items():
             setattr(instance, key, value)
-        
+
         if data.members_ids is not None:
             members = await self.user_repository.get_by_ids(data.members_ids)
             instance.members = members
-            
+
         await self.session.commit()
         await self.session.refresh(instance)
         return instance

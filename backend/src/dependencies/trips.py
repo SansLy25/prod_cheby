@@ -26,7 +26,7 @@ def get_trip_by_permission(permission: PermissionEnum) -> Callable[..., Awaitabl
     async def inner(
         trip: Annotated[Trip, Depends(get_trip)],
         service: Annotated[TripService, Depends(get_trip_service)],
-        user: Annotated[User, Depends(get_current_user)]
+        user: Annotated[User, Depends(get_current_user)],
     ) -> Trip:
         try:
             await service.check_user_permissions_on_trip(user, trip, permission)

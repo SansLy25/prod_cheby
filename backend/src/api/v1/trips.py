@@ -66,7 +66,6 @@ async def update_trip(
     return await trip_service.update_trip(trip, update_data)
 
 
-
 @router.delete(
     "/{trip_id}",
     status_code=status.HTTP_204_NO_CONTENT,
