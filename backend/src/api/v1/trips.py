@@ -7,7 +7,7 @@ from fastapi.params import Query
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
-from src.models import Trip, TaskCategory
+from src.models import TaskCategory, Trip
 from src.models.users import User
 from src.schemas.tasks import TaskCategorySchema
 from src.schemas.trips import TripCreate, TripRead, TripUpdate
@@ -112,8 +112,6 @@ async def delete_trip(
     responses={200: {"description": "Получены все категории"}},
 )
 async def get_categories(
-    category_service: Annotated[
-        TaskCategoryService, Depends(get_task_category_service)
-    ],
+    category_service: Annotated[TaskCategoryService, Depends(get_task_category_service)],
 ) -> Sequence[TaskCategory]:
     return await category_service.get_categories()
