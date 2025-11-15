@@ -32,7 +32,6 @@ class TripRepository(BaseRepository[Trip]):
 
     async def create_by_owner_id(self, data: dict, owner_id: int) -> Trip:
         member_ids = data.pop("members_ids") or []
-
         member_ids.append(owner_id)
         members = await self.user_repository.get_by_ids(member_ids)
 

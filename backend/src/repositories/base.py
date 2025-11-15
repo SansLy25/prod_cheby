@@ -1,6 +1,6 @@
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, Sequence
 
-from pyasn1.type.univ import Sequence
+
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     FSM_SETTINGS_PATH: str = "fsm_creds.json"
 
     GEO_BASE_URL: str = "https://geocode.maps.co/search"
+    WEATHER_API_URL: str = "https://climate-api.open-meteo.com/v1/climate"
     GEO_API_KEY: str
 
     @property

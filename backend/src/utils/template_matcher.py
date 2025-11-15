@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from src.schemas.tasks import TaskTemplateCondition
 
 
@@ -47,7 +47,7 @@ class TemplateMatcher:
         return all(basic_checks)
 
     def _check_time(self, c: TaskTemplateCondition, t: dict) -> bool:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         start = t["start_date"]
         end = t["end_date"]
@@ -87,7 +87,7 @@ class TemplateMatcher:
             return True
 
         coords = await self.geo_service.get_coordinates(
-            county=t.get("country") or "",
+            country=t.get("country") or "",
             city=t.get("city") or "",
         )
         if not coords:

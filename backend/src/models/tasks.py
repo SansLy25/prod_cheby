@@ -82,6 +82,7 @@ class TaskTemplate(Base):
     __tablename__ = "task_templates"
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str]
+    why_is_important: Mapped[str] = mapped_column(Text)
     description: Mapped[str] = mapped_column(Text)
     due_delta: Mapped[timedelta] = mapped_column(Interval)
     is_common: Mapped[bool]

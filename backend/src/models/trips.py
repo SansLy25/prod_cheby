@@ -37,4 +37,9 @@ class Trip(Base):
     members: Mapped[list["User"]] = relationship(
         secondary=trip_members, back_populates="membered_trips", lazy="selectin"
     )
-    tasks: Mapped[list["Task"]] = relationship(back_populates="trip", lazy="selectin", cascade="all, delete-orphan")
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="trip",
+        lazy="selectin",
+        cascade="all, delete-orphan",
+        order_by="Task.due_time.desc()"
+    )
