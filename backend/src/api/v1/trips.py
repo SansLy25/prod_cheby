@@ -34,7 +34,7 @@ async def create_trip(
 @router.get(
     "/{trip_id}",
     response_model=TripRead,
-    description="Получение информации о путешествии по его ID.",
+    description="Получение информации о путешествии по его ID, получить может только член.",
     responses={
         200: {"description": "Успешное получение информации о путешествии."},
         404: {"description": "Путешествие не найдено."},
@@ -49,7 +49,7 @@ async def get_trip(
 @router.patch(
     "/{trip_id}",
     response_model=TripRead,
-    description="Обновление информации о путешествии.",
+    description="Обновление информации о путешествии, обновить может только член.",
     responses={
         200: {"description": "Успешное обновление информации о путешествии."},
         401: {"description": "Пользователь не авторизован."},
@@ -68,7 +68,7 @@ async def update_trip(
 @router.delete(
     "/{trip_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    description="Удаление путешествия.",
+    description="Удаление путешествия, удалить может только владелец.",
     responses={
         204: {"description": "Успешное удаление путешествия."},
         401: {"description": "Пользователь не авторизован."},
