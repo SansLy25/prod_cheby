@@ -5,18 +5,21 @@ config:
 ---
 flowchart TB
     User(["👤 User"]) --> Mobile["📱 Mobile App"]
-    Mobile --> Backend["🖥️ Backend API"]
-    Backend --> Redis["⚡ Redis Cache"]
-    Backend --> Database["🗄️ PostgreSQL / DB"]
-    Backend --> S3["🪣 S3 Storage"]
-    Mobile --> S3
-
+    Mobile --> Backend["🖥️ Backend API"] & S3["🪣 S3 Storage"]
+    Backend --> Redis["⚡ Redis Cache"] & Database["🗄️ PostgreSQL / DB"] & S3 & ClimateAPI(["🌤️ Climate API"]) & GeoAPI(["📍 Geographical API"])
     Mobile@{ shape: internal-storage}
     Backend@{ shape: proc}
+    S3@{ shape: cyl}
     Redis@{ shape: disk}
     Database@{ shape: cyl}
-    S3@{ shape: cyl}
-
+     User:::userStyle
+     Mobile:::mobileStyle
+     Backend:::backendStyle
+     S3:::storageStyle
+     Redis:::cacheStyle
+     Database:::dbStyle
+     ClimateAPI:::backendStyle
+     GeoAPI:::backendStyle
     classDef userStyle fill:#A7F3D0,stroke:#34D399,color:#065F46,stroke-width:2px
     classDef mobileStyle fill:#BFDBFE,stroke:#60A5FA,color:#1E3A8A,stroke-width:2px
     classDef backendStyle fill:#93C5FD,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px
@@ -24,10 +27,3 @@ flowchart TB
     classDef dbStyle fill:#A5B4FC,stroke:#6366F1,color:#3730A3,stroke-width:2px
     classDef storageStyle fill:#E5E7EB,stroke:#9CA3AF,color:#1F2937,stroke-width:2px
     classDef frontStyle fill:#A5F3FC,stroke:#22D3EE,color:#164E63,stroke-width:2px
-
-    class User userStyle
-    class Mobile mobileStyle
-    class Backend backendStyle
-    class Redis cacheStyle
-    class Database dbStyle
-    class S3 storageStyle
