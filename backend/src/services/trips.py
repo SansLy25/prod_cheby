@@ -58,7 +58,7 @@ class TripService:
         await self.trip_repository.delete(trip)
 
 
-def get_trip_service(
+async def get_trip_service(
     trip_repository: Annotated[TripRepository, Depends(get_trip_repository)],
 ) -> TripService:
     return TripService(trip_repository)

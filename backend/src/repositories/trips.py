@@ -52,7 +52,7 @@ class TripRepository(BaseRepository[Trip]):
         return instance
 
 
-def get_trip_repository(
+async def get_trip_repository(
     session: SessionDep,
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
 ) -> TripRepository:
