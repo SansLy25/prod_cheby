@@ -38,6 +38,9 @@ class Settings(BaseSettings):
 
     FSM_SETTINGS_PATH: str = "fsm_creds.json"
 
+    GEO_BASE_URL: str = "https://geocode.maps.co/search"
+    GEO_API_KEY: str
+
     @property
     def minio_endpoint(self) -> str:
         return f"http://{self.MINIO_HOST}:9000"
