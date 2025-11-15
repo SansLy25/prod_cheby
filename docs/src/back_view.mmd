@@ -1,0 +1,35 @@
+---
+config:
+  layout: dagre
+  theme: dark
+---
+flowchart TB
+    User(["👤 User"]) --> Mobile["📱 Mobile App"]
+
+    %% блоки бэка
+    Mobile --> Trips["Trips Service"]
+    Mobile --> Tasks["Tasks Service"]
+    Mobile --> Integrations["Integrations Service"]
+
+    %% все сервисы идут в базу
+    Trips --> Database["🗄️ PostgreSQL / DB"]
+    Tasks --> Database
+    Integrations --> Database
+
+    Mobile@{ shape: internal-storage}
+    Trips@{ shape: proc}
+    Tasks@{ shape: proc}
+    Integrations@{ shape: proc}
+    Database@{ shape: cyl}
+
+    classDef userStyle fill:#A7F3D0,stroke:#34D399,color:#065F46,stroke-width:2px
+    classDef mobileStyle fill:#BFDBFE,stroke:#60A5FA,color:#1E3A8A,stroke-width:2px
+    classDef backendStyle fill:#93C5FD,stroke:#3B82F6,color:#1E3A8A,stroke-width:2px
+    classDef dbStyle fill:#A5B4FC,stroke:#6366F1,color:#3730A3,stroke-width:2px
+
+    class User userStyle
+    class Mobile mobileStyle
+    class Trips backendStyle
+    class Tasks backendStyle
+    class Integrations backendStyle
+    class Database dbStyle
