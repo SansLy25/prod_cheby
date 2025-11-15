@@ -1,13 +1,21 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, status
-from fastapi.params import Depends
+from fastapi.params import Depends, Query
 
 from src.core.error import AccessError, ConflictError, NotFoundError
 from src.dependencies.users import get_current_user
 from src.models.users import User
 from src.schemas.tokens import RefreshTokenSchema, TokenReadSchema
-from src.schemas.users import UserCreateSchema, UserLoginSchema, UserReadSchema, UserRegisterSchema, UserUpdateSchema
+from src.schemas.users import (
+    UserCreateSchema,
+    UserLoginSchema,
+    UserPublicReadSchema,
+    UserReadSchema,
+    UserRegisterSchema,
+    UserUpdateSchema,
+)
 from src.services.users import UserService, get_user_service
 
 router = APIRouter(prefix="/users")
@@ -111,3 +119,16 @@ async def update_user(
         return await user_service.update_user(user, update_data)
     except ConflictError:
         raise HTTPException(status_code=409, detail="Пользователь с таким email уже существует") from None
+
+
+@router.get(
+    "",
+    tags=["Пользователи"],
+    description="Поиск пользователей",
+    response_model=list[UserPublicReadSchema],
+)
+async def get_users(
+    user_service: Annotated[UserService, Depends(get_user_service)],
+    email_search_string: str = Query(),
+) -> Sequence[User]:
+    return await user_service.get_user_with_search(email_search_string)

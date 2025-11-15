@@ -204,3 +204,30 @@ async def test_get_user_by_access_token_wrong_type(user_service):
     )
     with pytest.raises(AccessError):
         await user_service.get_user_by_access_token(refresh_token)
+
+
+@pytest.mark.asyncio
+async def test_get_user_with_search_found(user_service, mock_user_repo):
+    search_string = "test"
+    mock_users = [
+        User(id=1, email="test1@example.com"),
+        User(id=2, email="test2@example.com"),
+    ]
+    mock_user_repo.get_by_contains_in_email.return_value = mock_users
+
+    result = await user_service.get_user_with_search(search_string)
+
+    assert len(result) == 2
+    assert result[0].email == "test1@example.com"
+    mock_user_repo.get_by_contains_in_email.assert_called_once_with(search_string, 10)
+
+
+@pytest.mark.asyncio
+async def test_get_user_with_search_not_found(user_service, mock_user_repo):
+    search_string = "nonexistent"
+    mock_user_repo.get_by_contains_in_email.return_value = []
+
+    result = await user_service.get_user_with_search(search_string)
+
+    assert len(result) == 0
+    mock_user_repo.get_by_contains_in_email.assert_called_once_with(search_string, 10)
