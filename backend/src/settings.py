@@ -38,7 +38,7 @@ class Settings(BaseSettings):
 
     FSM_SETTINGS_PATH: str = "fsm_creds.json"
 
-    GEO_BASE_URL = "https://geocode.maps.co/search"
+    GEO_BASE_URL: str = "https://geocode.maps.co/search"
     GEO_API_KEY: str
 
     @property
