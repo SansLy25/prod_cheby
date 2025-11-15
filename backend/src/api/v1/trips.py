@@ -21,7 +21,7 @@ router = APIRouter(prefix="/trips", tags=["Путешествия"])
     status_code=status.HTTP_201_CREATED,
     description="Создание нового путешествия.",
     responses={
-        201: {"description": "Успешное создание путешествия."},
+        200: {"description": "Успешное создание путешествия."},
         401: {"description": "Пользователь не авторизован."},
     },
 )
