@@ -1,4 +1,5 @@
-from typing import Annotated, Sequence
+from collections.abc import Sequence
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 from fastapi.params import Query
@@ -10,7 +11,6 @@ from src.models import Trip
 from src.models.users import User
 from src.schemas.trips import TripCreate, TripRead, TripUpdate
 from src.services.trips import TripService, get_trip_service
-
 
 router = APIRouter(prefix="/trips", tags=["Путешествия"])
 
@@ -46,7 +46,7 @@ async def create_trip(
 async def get_trips(
     user: Annotated[User, Depends(get_current_user)],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
-    only_owned: bool = Query(default=False)
+    only_owned: bool = Query(default=False),
 ) -> Sequence[Trip]:
     return await trip_service.get_trips(user, only_owned)
 

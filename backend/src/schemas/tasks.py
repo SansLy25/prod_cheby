@@ -11,9 +11,11 @@ class TaskBaseSchema(BaseModel):
     description: str
     due_time: datetime
 
+
 class TaskCategorySchema(BaseModel):
     name: str
     id: int
+
 
 class TaskReadSchema(BaseModel):
     id: int
