@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from src.enums.trips import DestinationTypeEnum, TravelTypeEnum
+from src.schemas.tasks import TaskReadSchema
 from src.schemas.users import UserPublicReadSchema
 
 
@@ -22,6 +23,7 @@ class TripBase(BaseModel):
 
 class TripCreate(TripBase):
     members_ids: list[int] = Field(default_factory=list)
+    auto_generate_tasks: bool = True
 
 
 class TripUpdate(TripBase):
@@ -33,6 +35,7 @@ class TripRead(TripBase):
     owner_id: int
     created_at: datetime
     members: list[UserPublicReadSchema]
+    tasks: list[TaskReadSchema]
 
     class Config:
         orm_mode = True

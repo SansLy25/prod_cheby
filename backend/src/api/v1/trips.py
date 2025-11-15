@@ -10,6 +10,7 @@ from src.models.users import User
 from src.schemas.trips import TripCreate, TripRead, TripUpdate
 from src.services.trips import TripService, get_trip_service
 
+
 router = APIRouter(prefix="/trips", tags=["Путешествия"])
 
 

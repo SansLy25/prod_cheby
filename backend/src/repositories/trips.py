@@ -7,7 +7,7 @@ from src.core.db.dependencies import SessionDep
 from src.models.trips import Trip
 from src.repositories.base import BaseRepository
 from src.repositories.users import UserRepository, get_user_repository
-from src.schemas.trips import TripCreate, TripUpdate
+from src.schemas.trips import TripUpdate
 
 
 class TripRepository(BaseRepository[Trip]):
@@ -17,15 +17,15 @@ class TripRepository(BaseRepository[Trip]):
         super().__init__(session)
         self.user_repository = user_repository
 
-    async def create(self, data: TripCreate, owner_id: int) -> Trip:
-        member_ids = data.members_ids or []
+    async def create(self, data: dict, owner_id: int) -> Trip:
+        member_ids = data.pop("members_ids") or []
+
         member_ids.append(owner_id)
         members = await self.user_repository.get_by_ids(member_ids)
 
-        trip_dict = data.model_dump(exclude={"members_ids"})
-        trip_dict["owner_id"] = owner_id
+        data["owner_id"] = owner_id
 
-        instance = self.model(**trip_dict)
+        instance = self.model(**data)
         instance.members.extend(members)
 
         self.session.add(instance)
