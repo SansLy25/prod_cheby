@@ -127,6 +127,9 @@ class UserService:
 
         return await self.user_repository.update(user, update_data)
 
+    async def get_user_with_search(self, email_search_string):
+        return await self.user_repository.get_by_contains_in_email(email_search_string, 10)
+
 
 async def get_user_service(
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],

@@ -42,10 +42,15 @@ class UserBaseSchema(BaseModel):
     avatar_file_key: str | None = None
 
 
+class UserPublicReadSchema(UserBaseSchema):
+    pass
+
+
 class UserCreateSchema(UserBaseSchema):
     password: PasswordStr
     model_config = ConfigDict(from_attributes=True)
     fsm_token: str | None = None
+
 
 
 class UserLoginSchema(BaseModel):
