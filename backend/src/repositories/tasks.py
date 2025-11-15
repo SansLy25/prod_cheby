@@ -1,3 +1,4 @@
+from pyasn1.type.univ import Sequence
 from sqlalchemy import select
 
 from src.core.db.dependencies import SessionDep
@@ -74,6 +75,11 @@ class TaskRepository(BaseRepository[Task]):
             return
         await self.session.delete(task)
         await self.session.commit()
+
+    async def get_tasks_for_trip(self, trip_id: int) -> Sequence[Task]:
+        stmt = select(Task).where(Task.trip_id == trip_id)
+        result = await self.session.scalars(stmt)
+        return result.all()
 
 
 class TaskCategoryRepository(BaseRepository):

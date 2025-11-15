@@ -1,8 +1,9 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, HTTPException
 
+from src.core.error import NotFoundError
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
@@ -21,7 +22,6 @@ router = APIRouter(prefix="/tasks", tags=["Задачи"])
     responses={
         200: {"description": "Задачи успешно получены."},
     },
-    dependencies=[Depends(get_trip_by_permission(PermissionEnum.READ))],
 )
 async def get_tasks_for_user(
     user: Annotated[User, Depends(get_current_user)],
@@ -43,10 +43,9 @@ async def get_tasks_for_user(
 )
 async def get_tasks_for_trip(
     trip_id: int,
-    user: Annotated[User, Depends(get_current_user)],
     task_service: Annotated[TaskService, Depends(get_task_service)],
 ) -> list[Task]:
-    return await task_service.get_tasks_for_trip(trip_id, user)
+    return await task_service.get_tasks_for_trip(trip_id)
 
 
 @router.post(
@@ -83,7 +82,24 @@ async def create_task_for_trip(
 @router.patch(
     "/trip/{trip_id}/{task_id}",
     response_model=TaskReadSchema,
-    description="Обновление задачи внутри конкретной поездки.",
+    description="Обновление задачи внутри конкретной поездки, проверка прав.",
+    responses={
+        200: {"description": "Задача успешно обновлена."},
+        404: {"description": "Задача не найдена."},
+    },
+    dependencies=[Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
+)
+async def update_task_in_trip(
+    task_id: int,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+) -> Task:
+    pass
+
+
+@router.get(
+    "/trip/{trip_id}/{task_id}",
+    response_model=TaskReadSchema,
+    description="Получение задачи для конкретного путешествия, проверка прав.",
     responses={
         200: {"description": "Задача успешно обновлена."},
         401: {"description": "Пользователь не авторизован."},
@@ -93,19 +109,18 @@ async def create_task_for_trip(
     dependencies=[Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
 )
 async def update_task_in_trip(
-    trip_id: int,
     task_id: int,
-    update_data: TaskUpdateSchema,
-    user: Annotated[User, Depends(get_current_user)],
     task_service: Annotated[TaskService, Depends(get_task_service)],
 ) -> Task:
-    return await task_service.update_task_in_trip(trip_id, task_id, update_data, user)
-
+    try:
+        return await task_service.get_task(task_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Задача не найдена.")
 
 @router.delete(
     "/trip/{trip_id}/{task_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    description="Удаление задачи внутри конкретной поездки.",
+    description="Удаление задачи внутри конкретной поездки, проверка прав",
     responses={
         204: {"description": "Задача успешно удалена."},
         401: {"description": "Пользователь не авторизован."},
