@@ -43,7 +43,7 @@ class UserBaseSchema(BaseModel):
 
 
 class UserPublicReadSchema(UserBaseSchema):
-    pass
+    id: int
 
 
 class UserCreateSchema(UserBaseSchema):
