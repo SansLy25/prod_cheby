@@ -35,6 +35,8 @@ services:
 
       HOST_NAME: ${HOST_NAME}
 
+      GEO_API_KEY: ${GEO_API_KEY}
+
     depends_on:
       db:
         condition: service_healthy

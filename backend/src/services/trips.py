@@ -20,6 +20,7 @@ class TripService:
         Создание нового путешествия
         """
         trip_data_dict = trip_data.model_dump()
+        trip_data_dict.pop("auto_generate_tasks")
         return await self.trip_repository.create(trip_data_dict, owner.id)
 
     async def get_trip(self, trip_id: int) -> Trip:
