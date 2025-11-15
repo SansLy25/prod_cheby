@@ -21,6 +21,11 @@ class UserRepository(BaseRepository[User]):
         result = await self.session.scalars(stmt)
         return result.all()
 
+    async def get_by_ids(self, ids: list[int]) -> Sequence[User]:
+        stmt = select(self.model).where(self.model.id.in_(ids))
+        result = await self.session.scalars(stmt)
+        return result.all()
+
 
 async def get_user_repository(session: SessionDep) -> UserRepository:
     return UserRepository(session)
