@@ -1,9 +1,11 @@
-from typing import Annotated
+from typing import Annotated, Sequence
 
 from fastapi import Depends
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.db.dependencies import SessionDep
+from src.models import User
 from src.models.trips import Trip
 from src.repositories.base import BaseRepository
 from src.repositories.users import UserRepository, get_user_repository
@@ -16,6 +18,16 @@ class TripRepository(BaseRepository[Trip]):
     def __init__(self, session: AsyncSession, user_repository: UserRepository) -> None:
         super().__init__(session)
         self.user_repository = user_repository
+
+    async def get_by_owner(self, owner: User) -> Sequence[Trip]:
+        stmt = select(Trip).where(Trip.owner_id == owner.id)
+        result = await self.session.scalars(stmt)
+        return result.all()
+
+    async def get_by_member(self, member: User) -> Sequence[Trip]:
+        stmt = select(Trip).where(Trip.members.any(id=member.id))
+        result = await self.session.scalars(stmt)
+        return result.all()
 
     async def create(self, data: dict, owner_id: int) -> Trip:
         member_ids = data.pop("members_ids") or []

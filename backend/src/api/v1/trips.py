@@ -1,6 +1,7 @@
-from typing import Annotated
+from typing import Annotated, Sequence
 
 from fastapi import APIRouter, Depends, status
+from fastapi.params import Query
 
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
@@ -30,6 +31,24 @@ async def create_trip(
     trip_service: Annotated[TripService, Depends(get_trip_service)],
 ) -> Trip:
     return await trip_service.create_trip(trip_data, user)
+
+
+@router.get(
+    "/",
+    response_model=list[TripRead],
+    status_code=status.HTTP_201_CREATED,
+    description="Получение своих путешествий.",
+    responses={
+        200: {"description": "Успешное получение путешествия."},
+        401: {"description": "Пользователь не авторизован."},
+    },
+)
+async def get_trips(
+    user: Annotated[User, Depends(get_current_user)],
+    trip_service: Annotated[TripService, Depends(get_trip_service)],
+    only_owned: bool = Query(default=False)
+) -> Sequence[Trip]:
+    return await trip_service.get_trips(user, only_owned)
 
 
 @router.get(

@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Sequence
 
 from fastapi import Depends
 
@@ -26,11 +26,21 @@ class TripService:
         """
         Получаем путешествие, тут прокинута зависимость для Permission.READ
         """
-        repository = await self.trip_repository.get(trip_id)
-        if not repository:
+        trip = await self.trip_repository.get(trip_id)
+        if not trip:
             raise NotFoundError
 
-        return repository
+        return trip
+
+    async def get_trips(self, user: User, only_owned: bool) -> Sequence[Trip]:
+        """
+        Получение своих путешествий, можно получить как membered так и owned путешествия
+        """
+
+        if only_owned:
+            return await self.trip_repository.get_by_owner(user)
+
+        return await self.trip_repository.get_by_member(user)
 
     async def check_user_permissions_on_trip(self, user: User, trip: Trip, permission: PermissionEnum) -> None:
         """
