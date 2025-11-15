@@ -31,7 +31,7 @@ async def get_tasks_for_user(
 
 
 @router.get(
-    "/trip/{trip_id}/",
+    "/trip/{trip_id}",
     response_model=list[TaskReadSchema],
     description="Получение всех задач конкретной поездки.",
     responses={
@@ -50,7 +50,7 @@ async def get_tasks_for_trip(
 
 
 @router.post(
-    "/trip/{trip_id}/",
+    "/trip/{trip_id}",
     response_model=TaskReadSchema,
     description="Создание задачи для конкретной поездки.",
     responses={
@@ -81,7 +81,7 @@ async def create_task_for_trip(
 
 
 @router.patch(
-    "/trip/{trip_id}/{task_id}/",
+    "/trip/{trip_id}/{task_id}",
     response_model=TaskReadSchema,
     description="Обновление задачи внутри конкретной поездки.",
     responses={
@@ -103,7 +103,7 @@ async def update_task_in_trip(
 
 
 @router.delete(
-    "/trip/{trip_id}/{task_id}/",
+    "/trip/{trip_id}/{task_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     description="Удаление задачи внутри конкретной поездки.",
     responses={
