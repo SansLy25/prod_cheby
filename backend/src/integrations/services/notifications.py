@@ -11,6 +11,3 @@ class NotificationService:
 
         messaging.send(message)
 
-
-def get_notification_service() -> NotificationService:
-    return NotificationService()

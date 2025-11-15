@@ -39,7 +39,8 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("title", sa.String(), nullable=False),
         sa.Column("description", sa.Text(), nullable=False),
-        sa.Column("due_delta", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("due_delta", sa.Interval(), nullable=False),
+        sa.Column("is_common", sa.Boolean, nullable=False),
         sa.Column("active", sa.Boolean(), nullable=False),
         sa.Column("conditions", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
         sa.PrimaryKeyConstraint("id"),
@@ -78,6 +79,7 @@ def upgrade() -> None:
         sa.Column("trip_id", sa.Integer(), nullable=False),
         sa.Column("title", sa.String(), nullable=False),
         sa.Column("description", sa.Text(), nullable=False),
+        sa.Column("is_common", sa.Boolean, nullable=False),
         sa.Column("due_time", sa.DateTime(timezone=True), nullable=False),
         sa.Column(
             "status", sa.Enum("PENDING", "IN_PROGRESS", "CANCELED", "COMPLETED", name="taskstatusenum"), nullable=False

@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.db.dependencies import SessionDep
-from src.models import User
+from src.models import User, TaskTemplate, Task
 from src.models.trips import Trip
 from src.repositories.base import BaseRepository
 from src.repositories.users import UserRepository, get_user_repository
@@ -30,7 +30,7 @@ class TripRepository(BaseRepository[Trip]):
         result = await self.session.scalars(stmt)
         return result.all()
 
-    async def create(self, data: dict, owner_id: int) -> Trip:
+    async def create_by_owner_id(self, data: dict, owner_id: int) -> Trip:
         member_ids = data.pop("members_ids") or []
 
         member_ids.append(owner_id)
@@ -46,7 +46,7 @@ class TripRepository(BaseRepository[Trip]):
         await self.session.refresh(instance)
         return instance
 
-    async def update(self, instance: Trip, data: TripUpdate) -> Trip:
+    async def update_with_members(self, instance: Trip, data: TripUpdate) -> Trip:
         update_dict = data.model_dump(exclude_unset=True, exclude={"members_ids"})
 
         for key, value in update_dict.items():
@@ -59,6 +59,23 @@ class TripRepository(BaseRepository[Trip]):
         await self.session.commit()
         await self.session.refresh(instance)
         return instance
+
+    async def update_tasks(self, instance: Trip, tasks: list[Task]) -> Trip:
+        instance.tasks = tasks
+        self.session.add(instance)
+        await self.session.commit()
+        await self.session.refresh(instance)
+        return instance
+
+
+class TaskTemplateRepository(BaseRepository[TaskTemplate]):
+    model = TaskTemplate
+
+
+async def get_task_template_repository(
+    session: SessionDep,
+) -> TaskTemplateRepository:
+    return TaskTemplateRepository(session)
 
 
 async def get_trip_repository(
