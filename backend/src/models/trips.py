@@ -28,6 +28,7 @@ class Trip(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
     transport: Mapped[TravelTypeEnum]
     with_kids: Mapped[bool]
+    with_pets: Mapped[bool]
     kids_ages: Mapped[list[int]] = mapped_column(ARRAY(String))
 
     owner: Mapped["User"] = relationship(back_populates="owned_trips", lazy="selectin")

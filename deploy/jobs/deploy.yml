@@ -36,7 +36,7 @@
 
     - ssh $SSH_USER@$SSH_HOST "
         cd /home/student/app/deploy/docker &&
-        docker compose down -v &&
+        docker compose down &&
         docker compose -f docker-compose.prod.yml --env-file=../../.env up -d --build
       "
   only:
