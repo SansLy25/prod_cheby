@@ -1,7 +1,7 @@
-from typing import Annotated, Callable, Awaitable
+from collections.abc import Awaitable, Callable
+from typing import Annotated
 
 from fastapi import Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.core.error import AccessError, NotFoundError
 from src.dependencies.users import get_current_user
@@ -9,7 +9,6 @@ from src.enums.permissions import PermissionEnum
 from src.models import Trip
 from src.models.users import User
 from src.services.trips import TripService, get_trip_service
-from src.services.users import UserService, get_user_service
 
 
 async def get_trip(
@@ -30,8 +29,9 @@ def get_trip_by_permission(permission: PermissionEnum) -> Callable[..., Awaitabl
     ) -> Trip:
         try:
             await service.check_user_permissions_on_trip(user, trip, permission)
-            return trip
         except AccessError:
             raise HTTPException(status_code=403, detail="Вы не можете обновлять это путешествие") from None
+        else:
+            return trip
 
     return inner

@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -10,11 +9,11 @@ from src.schemas.users import UserPublicReadSchema
 class TripBase(BaseModel):
     start_date: datetime
     end_date: datetime
-    destination_type: Optional[DestinationTypeEnum] = None
-    city: Optional[str] = None
-    country: Optional[str] = None
-    description: Optional[str] = None
-    purpose: Optional[str] = None
+    destination_type: DestinationTypeEnum | None = None
+    city: str | None = None
+    country: str | None = None
+    description: str | None = None
+    purpose: str | None = None
     transport: TravelTypeEnum
     with_kids: bool = False
     with_pets: bool = False
@@ -26,7 +25,7 @@ class TripCreate(TripBase):
 
 
 class TripUpdate(TripBase):
-    members_ids: Optional[list[int]] = None
+    members_ids: list[int] | None = None
 
 
 class TripRead(TripBase):

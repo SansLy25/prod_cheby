@@ -1,8 +1,7 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 
-from src.core.error import AccessError, NotFoundError
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
@@ -28,7 +27,7 @@ async def create_trip(
     trip_data: TripCreate,
     user: Annotated[User, Depends(get_current_user)],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
-):
+) -> Trip:
     return await trip_service.create_trip(trip_data, user)
 
 
@@ -43,7 +42,7 @@ async def create_trip(
 )
 async def get_trip(
     trip: Annotated[Trip, Depends(get_trip_by_permission(PermissionEnum.READ))],
-):
+) -> Trip:
     return trip
 
 
@@ -62,7 +61,7 @@ async def update_trip(
     trip: Annotated[Trip, Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
     update_data: TripUpdate,
-):
+) -> Trip:
     return await trip_service.update_trip(trip, update_data)
 
 
@@ -80,5 +79,5 @@ async def update_trip(
 async def delete_trip(
     trip: Annotated[Trip, Depends(get_trip_by_permission(PermissionEnum.DELETE))],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
-):
+) -> None:
     await trip_service.delete_trip(trip)

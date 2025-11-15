@@ -64,6 +64,7 @@ lint.ignore = [
     "D400",
     "D415",
     "F821",
+    "FAST003",
     "TRY003",     # external messages in exceptions are too verbose
     "TD002",
     "TD003",
