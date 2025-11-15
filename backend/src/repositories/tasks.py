@@ -1,6 +1,9 @@
+from sqlalchemy import select
+
 from src.core.db.dependencies import SessionDep
-from src.models import Task, TaskTemplate
+from src.models import Task, TaskTemplate, TaskCategory, TaskResponsible, User
 from src.repositories.base import BaseRepository
+from src.schemas.tasks import TaskUpdateSchema
 
 
 class TaskRepository(BaseRepository[Task]):
@@ -26,6 +29,61 @@ class TaskRepository(BaseRepository[Task]):
         await self.session.refresh(new_task)
 
         return new_task
+
+    async def get_task_by_id(self, task_id: int) -> Task | None:
+        return await self.session.get(Task, task_id)
+
+    async def get_tasks_for_user(self, user: User) -> list[Task]:
+        stmt = (
+            select(Task)
+            .join(TaskResponsible, isouter=True)
+            .where((TaskResponsible.user_id == user.id) | (TaskResponsible.user_id is None))
+        )
+        result = await self.session.scalars(stmt)
+        return list(result.all())  # у меня PyCharm ругается на типизацию без list()
+
+    async def create_task_for_trip(
+            self, trip_id: int, task_data: dict, responsible_user_ids: list[int] | None = None
+    ) -> Task:
+
+        pass
+
+    async def update_task_in_trip(
+            self, trip_id: int, task_id: int, update_data: dict | TaskUpdateSchema
+    ) -> Task | None:
+        stmt = select(Task).where(Task.id == task_id, Task.trip_id == trip_id)
+        result = await self.session.scalars(stmt)
+        task = result.first()
+        if task is None:
+            return None
+
+        update_dict = update_data.model_dump(exclude_unset=True) if hasattr(update_data, "model_dump") else update_data
+
+        for key, value in update_dict.items():
+            setattr(task, key, value)
+
+        await self.session.commit()
+        await self.session.refresh(task)
+        return task
+
+    async def delete_task_in_trip(self, trip_id: int, task_id: int) -> None:
+        stmt = select(Task).where(Task.id == task_id, Task.trip_id == trip_id)
+        result = await self.session.scalars(stmt)
+        task = result.first()
+        if not task:
+            return
+        await self.session.delete(task)
+        await self.session.commit()
+
+
+class TaskCategoryRepository(BaseRepository):
+    model = TaskCategory
+
+
+async def get_task_category_repository(
+session: SessionDep,
+) -> TaskCategoryRepository:
+    return TaskCategoryRepository(session)
 
 
 async def get_task_repository(
