@@ -3,7 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from src.core.error import AccessError, NotFoundError
+from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
+from src.enums.permissions import PermissionEnum
+from src.models import Trip
 from src.models.users import User
 from src.schemas.trips import TripCreate, TripRead, TripUpdate
 from src.services.trips import TripService, get_trip_service
@@ -11,50 +14,72 @@ from src.services.trips import TripService, get_trip_service
 router = APIRouter(prefix="/trips", tags=["Путешествия"])
 
 
-@router.post("/", response_model=TripRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=TripRead,
+    status_code=status.HTTP_201_CREATED,
+    description="Создание нового путешествия.",
+    responses={
+        201: {"description": "Успешное создание путешествия."},
+        401: {"description": "Пользователь не авторизован."},
+    },
+)
 async def create_trip(
     trip_data: TripCreate,
     user: Annotated[User, Depends(get_current_user)],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
 ):
-    return await trip_service.create_trip(trip_data, user.id)
+    return await trip_service.create_trip(trip_data, user)
 
 
-@router.get("/{trip_id}", response_model=TripRead)
+@router.get(
+    "/{trip_id}",
+    response_model=TripRead,
+    description="Получение информации о путешествии по его ID.",
+    responses={
+        200: {"description": "Успешное получение информации о путешествии."},
+        404: {"description": "Путешествие не найдено."},
+    },
+)
 async def get_trip(
-    trip_id: int,
-    trip_service: Annotated[TripService, Depends(get_trip_service)],
+    trip: Annotated[Trip, Depends(get_trip_by_permission(PermissionEnum.READ))],
 ):
-    try:
-        return await trip_service.get_trip(trip_id)
-    except NotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    return trip
 
 
-@router.patch("/{trip_id}", response_model=TripRead)
+@router.patch(
+    "/{trip_id}",
+    response_model=TripRead,
+    description="Обновление информации о путешествии.",
+    responses={
+        200: {"description": "Успешное обновление информации о путешествии."},
+        401: {"description": "Пользователь не авторизован."},
+        403: {"description": "Вы не владелец этого путешествия."},
+        404: {"description": "Путешествие не найдено."},
+    },
+)
 async def update_trip(
-    trip_id: int,
-    trip_data: TripUpdate,
-    user: Annotated[User, Depends(get_current_user)],
+    trip: Annotated[Trip, Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
+    update_data: TripUpdate,
 ):
-    try:
-        return await trip_service.update_trip(trip_id, trip_data, user.id)
-    except NotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except AccessError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    return await trip_service.update_trip(trip, update_data)
 
 
-@router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
+
+@router.delete(
+    "/{trip_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    description="Удаление путешествия.",
+    responses={
+        204: {"description": "Успешное удаление путешествия."},
+        401: {"description": "Пользователь не авторизован."},
+        403: {"description": "Вы не владелец этого путешествия."},
+        404: {"description": "Путешествие не найдено."},
+    },
+)
 async def delete_trip(
-    trip_id: int,
-    user: Annotated[User, Depends(get_current_user)],
+    trip: Annotated[Trip, Depends(get_trip_by_permission(PermissionEnum.DELETE))],
     trip_service: Annotated[TripService, Depends(get_trip_service)],
 ):
-    try:
-        await trip_service.delete_trip(trip_id, user.id)
-    except NotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except AccessError as e:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    await trip_service.delete_trip(trip)
