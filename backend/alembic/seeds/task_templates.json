@@ -1,0 +1,509 @@
+[
+  {
+    "title": "Проверить паспорт/ID",
+    "description": "Убедитесь, что паспорт или удостоверение личности действительны на весь период поездки.",
+    "why_is_important": "Просроченный документ может сорвать поездку.",
+    "due_delta": "-14D",
+    "conditions": {
+      "destination_type": "international"
+    },
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": true
+  },
+  {
+    "title": "Сделать копии документов",
+    "description": "Сфотографируйте паспорт, билеты и брони, сохраните на устройстве.",
+    "why_is_important": "Помогает восстановить документы в случае потери.",
+    "due_delta": "-7D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": false
+  },
+  {
+    "title": "Онлайн-регистрация на рейс",
+    "description": "Пройдите онлайн-регистрацию и скачайте посадочный талон.",
+    "why_is_important": "Иначе получите худшие места и потеряете время в аэропорту.",
+    "due_delta": "-24H",
+    "conditions": {
+      "transport_types": ["plane"]
+    },
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": false
+  },
+  {
+    "title": "Собрать аптечку",
+    "description": "Положите личные лекарства, жаропонижающее, пластыри и антисептик.",
+    "why_is_important": "Не всегда можно купить лекарства на месте.",
+    "due_delta": "-5D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Здоровье"],
+    "is_common": true
+  },
+  {
+    "title": "Купить солнцезащитный крем",
+    "description": "Возьмите SPF30–50, особенно для детей.",
+    "why_is_important": "Солнечные ожоги — частая проблема в жарких странах.",
+    "due_delta": "-5D",
+    "conditions": {
+      "max_temperature": 35,
+      "purpose_types": ["beach", "relaxation"]
+    },
+    "active": true,
+    "categories": ["Здоровье"],
+    "is_common": true
+  },
+  {
+    "title": "Средство от комаров",
+    "description": "Репеллент пригодится в тёплых и влажных регионах.",
+    "why_is_important": "Защищает от укусов и возможных болезней.",
+    "due_delta": "-4D",
+    "conditions": {
+      "min_temperature": 20,
+      "max_precipitation": 80,
+      "purpose_types": ["nature", "adventure"]
+    },
+    "active": true,
+    "categories": ["Здоровье"],
+    "is_common": true
+  },
+  {
+    "title": "Дождевик и непромокаемая обувь",
+    "description": "Для дождливого сезона обязательно возьмите защитную одежду.",
+    "why_is_important": "Позволит избежать простуды и дискомфорта.",
+    "due_delta": "-5D",
+    "conditions": {
+      "min_precipitation": 50
+    },
+    "active": true,
+    "categories": ["Здоровье", "Одежда"],
+    "is_common": true
+  },
+  {
+    "title": "Теплая одежда и термобелье",
+    "description": "Возьмите термобелье, перчатки и шапку для холодной погоды.",
+    "why_is_important": "В холодных странах важно не переохлаждаться.",
+    "due_delta": "-5D",
+    "conditions": {
+      "max_temperature": 10
+    },
+    "active": true,
+    "categories": ["Одежда"],
+    "is_common": true
+  },
+  {
+    "title": "Подготовить eSIM или роуминг",
+    "description": "Выберите тариф и активируйте eSIM заранее.",
+    "why_is_important": "На месте связь может быть дорогой или недоступной.",
+    "due_delta": "-3D",
+    "conditions": {
+      "destination_type": "international"
+    },
+    "active": true,
+    "categories": ["Связь"],
+    "is_common": false
+  },
+  {
+    "title": "Скачать офлайн-карты",
+    "description": "Загрузите нужные районы в Google Maps или Maps.me.",
+    "why_is_important": "Интернет может быть недоступен по прибытии.",
+    "due_delta": "-2D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Связь"],
+    "is_common": false
+  },
+  {
+    "title": "Подготовить резерв наличных",
+    "description": "Отложите небольшую сумму для непредвиденных ситуаций.",
+    "why_is_important": "Не все расходы можно оплатить картой.",
+    "due_delta": "-3D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Деньги"],
+    "is_common": true
+  },
+  {
+    "title": "Взять наличные в местной валюте",
+    "description": "Немного местной валюты на мелкие расходы.",
+    "why_is_important": "Не везде принимают карты.",
+    "due_delta": "-2D",
+    "conditions": {
+      "destination_type": "international"
+    },
+    "active": true,
+    "categories": ["Деньги"],
+    "is_common": true
+  },
+  {
+    "title": "Подготовить еду для детей в дорогу",
+    "description": "Возьмите перекусы, воду и знакомые ребенку продукты.",
+    "why_is_important": "Дети голодны и легко раздражаются в пути.",
+    "due_delta": "-1D",
+    "conditions": {
+      "with_kids": true
+    },
+    "active": true,
+    "categories": ["Дети"],
+    "is_common": true
+  },
+  {
+    "title": "Игрушки и развлечения для детей",
+    "description": "Возьмите игрушки, раскраски, мультфильмы.",
+    "why_is_important": "Занятые дети — спокойная поездка.",
+    "due_delta": "-1D",
+    "conditions": {
+      "with_kids": true
+    },
+    "active": true,
+    "categories": ["Дети"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить зарядки и устройства",
+    "description": "Проверьте зарядные устройства, powerbank и переходники.",
+    "why_is_important": "Позволяет не остаться без связи и гаджетов.",
+    "due_delta": "-1D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить список вещей",
+    "description": "Проверьте белье, одежду и предметы гигиены.",
+    "why_is_important": "Непроверенный багаж может испортить отдых.",
+    "due_delta": "-2D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить план на завтра",
+    "description": "Посмотрите расписание мест, погоду и часы работы.",
+    "why_is_important": "Позволяет оптимально использовать время.",
+    "due_delta": "-1D",
+    "conditions": {},
+    "active": true,
+    "categories": ["На месте"],
+    "is_common": false
+  },
+  {
+    "title": "Зарегистрироваться на экскурсию",
+    "description": "Подтвердите бронирование экскурсии заранее.",
+    "why_is_important": "Экскурсии часто заканчиваются быстро.",
+    "due_delta": "-3D",
+    "conditions": {
+      "purpose_types": ["culture", "adventure"]
+    },
+    "active": true,
+    "categories": ["Документы", "На месте"],
+    "is_common": false
+  },
+  {
+    "title": "Проверить прогноз погоды",
+    "description": "Узнайте температуру и осадки для планирования одежды.",
+    "why_is_important": "Помогает взять нужную одежду и обувь.",
+    "due_delta": "-1D",
+    "conditions": {},
+    "active": true,
+    "categories": ["Одежда"],
+    "is_common": false
+  },
+  {
+    "title": "Проверить визу/страховку",
+    "description": "Убедитесь, что виза и страховка действительны.",
+    "why_is_important": "Без визы въезд в страну невозможен.",
+    "due_delta": "-14D",
+    "conditions": {
+      "destination_type": "international"
+    },
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": true
+  },
+  {
+    "title": "Подготовить сумку для ручной клади",
+    "description": "Возьмите документы, лекарства, перекус и зарядку.",
+    "why_is_important": "Все необходимое под рукой, не теряется в багаже.",
+    "due_delta": "-1D",
+    "conditions": {
+      "transport_types": ["plane"]
+    },
+    "active": true,
+    "categories": ["Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить температуру и солнцезащиту",
+    "description": "Солнцезащитный крем и головной убор для жаркой погоды.",
+    "why_is_important": "Предотвращает солнечные ожоги и перегрев.",
+    "due_delta": "-2D",
+    "conditions": {
+      "max_temperature": 35
+    },
+    "active": true,
+    "categories": ["Здоровье"],
+    "is_common": true
+  },
+  {
+    "title": "Взять палатку или туристическое снаряжение",
+    "description": "Для похода или приключенческих целей возьмите необходимое снаряжение.",
+    "why_is_important": "Снаряжение важно для безопасного отдыха на природе.",
+    "due_delta": "-5D",
+    "conditions": {
+      "purpose_types": ["nature", "adventure"]
+    },
+    "active": true,
+    "categories": ["Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить наличие аптечки для детей",
+    "description": "Добавьте лекарства для ребенка, если он с вами.",
+    "why_is_important": "Особые лекарства могут понадобиться в путешествии.",
+    "due_delta": "-5D",
+    "conditions": {
+      "with_kids": true
+    },
+    "active": true,
+    "categories": ["Здоровье", "Дети"],
+    "is_common": true
+  },
+  {
+    "title": "Подготовить деловую документацию",
+    "description": "Если поездка по работе, убедитесь, что все документы готовы.",
+    "why_is_important": "Не потерять время и быть готовым к встречам.",
+    "due_delta": "-3D",
+    "conditions": {
+      "purpose_types": ["business"]
+    },
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": true
+  },
+  {
+    "title": "Собрать пляжные принадлежности",
+    "description": "Полотенце, купальник, шлепанцы, солнцезащита.",
+    "why_is_important": "Не забыть необходимые вещи для пляжного отдыха.",
+    "due_delta": "-2D",
+    "conditions": {
+      "purpose_types": ["beach", "relaxation"]
+    },
+    "active": true,
+    "categories": ["Вещи", "Одежда"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить интернет и VPN",
+    "description": "Убедитесь, что связь работает и VPN настроен.",
+    "why_is_important": "Для работы и безопасности в международной поездке.",
+    "due_delta": "-2D",
+    "conditions": {
+      "destination_type": "international"
+    },
+    "active": true,
+    "categories": ["Связь"],
+    "is_common": false
+  },
+  {
+    "title": "Собрать вещи для обратного пути",
+    "description": "Проверьте, что все личные вещи упакованы, багаж готов к сдаче.",
+    "why_is_important": "Не потерять вещи и сдать багаж вовремя.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить документы на обратный путь",
+    "description": "Убедитесь, что паспорт и билеты действительны для возвращения домой.",
+    "why_is_important": "Чтобы не возникли проблемы на границе или при посадке.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить транспорт на обратный путь",
+    "description": "Подтвердите бронирование рейса, поезда или автобуса для возвращения.",
+    "why_is_important": "Гарантирует место и удобное время поездки домой.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Транспорт"],
+    "is_common": false
+  },
+  {
+    "title": "Возвратить арендованное оборудование",
+    "description": "Если брали прокат оборудования, сдайте его вовремя.",
+    "why_is_important": "Избежать штрафов и дополнительных расходов.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Вещи"],
+    "is_common": false
+  },
+  {
+    "title": "Проверить финальные платежи",
+    "description": "Убедитесь, что все счета и брони закрыты и оплачены.",
+    "why_is_important": "Избежать недоразумений и штрафов после поездки.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Деньги"],
+    "is_common": true
+  },
+  {
+    "title": "Собрать сувениры и покупки",
+    "description": "Упакуйте все сувениры и покупки для безопасной транспортировки.",
+    "why_is_important": "Чтобы вещи не повредились или не потерялись.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Покупки", "Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Проверить зарядные устройства и гаджеты",
+    "description": "Убедитесь, что все гаджеты заряжены и готовы к поездке домой.",
+    "why_is_important": "Чтобы не остаться без связи в дороге.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Вещи", "Связь"],
+    "is_common": false
+  },
+  {
+    "title": "Подготовить еду и напитки для обратного пути",
+    "description": "Возьмите воду и перекусы для комфортной поездки домой.",
+    "why_is_important": "Дети и взрослые будут голодны в пути, перекусы спасут ситуацию.",
+    "due_delta": "-1D",
+    "conditions": {
+      "return_trip": true,
+      "with_kids": true
+    },
+    "active": true,
+    "categories": ["Дети", "Вещи"],
+    "is_common": true
+  },
+  {
+    "title": "Сфотографировать номер и состояние отеля",
+    "description": "Запишите состояние номера перед выездом, чтобы избежать спорных ситуаций.",
+    "why_is_important": "Позволяет документально подтвердить состояние при выселении.",
+    "due_delta": "-0D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Отель"],
+    "is_common": false
+  },
+  {
+    "title": "Проверить расписание транспорта в день возвращения",
+    "description": "Убедитесь, что рейсы или поезда вылет/отправление вовремя.",
+    "why_is_important": "Чтобы не опоздать на транспорт домой.",
+    "due_delta": "-0D",
+    "conditions": {
+      "return_trip": true
+    },
+    "active": true,
+    "categories": ["Транспорт"],
+    "is_common": false
+  },
+  {
+    "title": "Подготовить подарки или сувениры",
+    "description": "Если поездка туристическая, заранее купите небольшие подарки.",
+    "why_is_important": "Удобно купить заранее, а не на последних днях.",
+    "due_delta": "-3D",
+    "conditions": {
+      "purpose_types": ["culture", "romantic", "gastronomy"]
+    },
+    "active": true,
+    "categories": ["Покупки"],
+    "is_common": true
+  },
+  {
+    "title": "Забронировать авиабилеты",
+    "description": "Выберите даты и забронируйте билеты заранее, чтобы получить лучшие цены.",
+    "why_is_important": "Бронирование заранее помогает сэкономить и обеспечить места на рейс.",
+    "due_delta": "-90D",
+    "conditions": {
+      "transport_types": ["plane"],
+      "min_timedelta_to_start_trip": "90D"
+    },
+    "active": true,
+    "categories": ["Транспорт"],
+    "is_common": false
+  },
+  {
+    "title": "Забронировать поезд/автобус",
+    "description": "Проверьте расписание и забронируйте билеты на поезд или автобус заранее.",
+    "why_is_important": "Раннее бронирование гарантирует места и оптимальную цену.",
+    "due_delta": "-60D",
+    "conditions": {
+      "transport_types": ["train", "car"],
+      "min_timedelta_to_start_trip": "60D"
+    },
+    "active": true,
+    "categories": ["Транспорт"],
+    "is_common": false
+  },
+  {
+    "title": "Забронировать отель",
+    "description": "Выберите и забронируйте проживание заранее.",
+    "why_is_important": "Раннее бронирование гарантирует наличие номеров и лучшие цены.",
+    "due_delta": "-60D",
+    "conditions": {
+      "min_timedelta_to_start_trip": "60D"
+    },
+    "active": true,
+    "categories": ["Отель"],
+    "is_common": false
+  },
+  {
+    "title": "Оформить визу",
+    "description": "Проверьте требования и подайте документы на визу заранее.",
+    "why_is_important": "Визы могут оформляться несколько недель, а иногда и месяцев.",
+    "due_delta": "-90D",
+    "conditions": {
+      "destination_type": "international",
+      "min_timedelta_to_start_trip": "90D"
+    },
+    "active": true,
+    "categories": ["Документы"],
+    "is_common": false
+  },
+  {
+    "title": "Проверить страховку для путешествия",
+    "description": "Оформите туристическую страховку, покрывающую весь период поездки.",
+    "why_is_important": "Страховка нужна для безопасности и медицинской помощи за границей.",
+    "due_delta": "-30D",
+    "conditions": {
+      "min_timedelta_to_start_trip": "30D"
+    },
+    "active": true,
+    "categories": ["Документы", "Здоровье"],
+    "is_common": false
+  }
+]
