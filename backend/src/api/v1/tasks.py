@@ -2,7 +2,6 @@ from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi_cache.decorator import cache
 
 from src.core.error import NotFoundError
 from src.dependencies.tasks import TaskFilterParams
@@ -176,7 +175,6 @@ async def delete_task_in_trip(
     description="Получение всех категорий",
     responses={200: {"description": "Получены все категории"}},
 )
-@cache(expire=40)
 async def get_categories(
     category_service: Annotated[TaskCategoryService, Depends(get_task_category_service)],
 ) -> Sequence[TaskCategory]:
