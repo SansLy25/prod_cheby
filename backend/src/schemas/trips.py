@@ -8,14 +8,14 @@ from src.schemas.users import UserPublicReadSchema
 
 
 class TripBase(BaseModel):
-    start_date: datetime | None = None
-    end_date: datetime | None = None
+    start_date: datetime
+    end_date: datetime
     destination_type: DestinationTypeEnum | None = None
-    city: str | None = None
-    country: str | None = None
+    city: str
+    country: str = ""
     description: str | None = None
-    purpose: TravelPurposeEnum | None = None
-    transport: TravelTypeEnum | None = None
+    purpose: TravelPurposeEnum
+    transport: TravelTypeEnum
     with_kids: bool = False
     with_pets: bool = False
     kids_ages: list[int] = Field(default_factory=list)
@@ -26,7 +26,18 @@ class TripCreate(TripBase):
     auto_generate_tasks: bool = True
 
 
-class TripUpdate(TripBase):
+class TripUpdate(BaseModel):
+    start_date: datetime | None = None
+    end_date: datetime | None = None
+    destination_type: DestinationTypeEnum | None = None
+    city: str | None = None
+    country: str | None = None
+    description: str | None = None
+    purpose: TravelPurposeEnum | None = None
+    transport: TravelTypeEnum | None = None
+    with_kids: bool | None = None
+    with_pets: bool | None = None
+    kids_ages: list[int] | None = None
     members_ids: list[int] | None = None
 
 

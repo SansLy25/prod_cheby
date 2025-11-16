@@ -222,6 +222,8 @@ async def test_create_trip_without_autogenerate(service, mock_trip_repo):
         auto_generate_tasks=True,
         transport=TravelTypeEnum.PLANE,
         purpose=TravelPurposeEnum.BEACH,
+        country="Россия",
+        city="Москва",
     )
     trip = Trip(id=10, members=[owner])
     mock_trip_repo.create_by_owner_id.return_value = trip
