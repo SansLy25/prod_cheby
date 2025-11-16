@@ -30,7 +30,7 @@ class UserService:
         Генерация access токена
         """
         return create_token(
-            data={"sub": user.id},
+            data={"sub": user.email},
             expires_delta=timedelta(seconds=settings.ACCESS_TOKEN_LIFETIME),
             token_type="access",
         )
@@ -42,7 +42,7 @@ class UserService:
         token_id = str(uuid.uuid4())
 
         token = create_token(
-            data={"sub": user.id, "id": token_id},
+            data={"sub": user.email, "id": token_id},
             expires_delta=timedelta(seconds=settings.REFRESH_TOKEN_LIFETIME),
             token_type="refresh",
         )
