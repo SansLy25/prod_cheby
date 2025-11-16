@@ -7,6 +7,7 @@ from src.core.error import NotFoundError
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
+from src.enums.tasks import TaskStatusEnum
 from src.models.tasks import Task, TaskCategory
 from src.models.users import User
 from src.schemas.tasks import TaskCategorySchema, TaskCreateSchema, TaskReadSchema, TaskUpdateSchema
@@ -44,8 +45,11 @@ async def get_tasks_for_user(
 async def get_tasks_for_trip(
     trip_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
+    page: int = 1,
+    size: int = 50,
+    status: TaskStatusEnum | None = None,
 ) -> list[Task]:
-    return await task_service.get_tasks_for_trip(trip_id)
+    return await task_service.get_tasks_for_trip(trip_id, page, size, status)
 
 
 @router.post(

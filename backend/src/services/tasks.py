@@ -5,6 +5,7 @@ from fastapi import Depends
 
 from src.core.db.dependencies import SessionDep
 from src.core.error import NotFoundError
+from src.enums.tasks import TaskStatusEnum
 from src.models import Task, TaskCategory, User
 from src.repositories.tasks import TaskCategoryRepository, TaskRepository, get_task_repository
 from src.schemas.tasks import TaskCreateSchema, TaskUpdateSchema
@@ -30,13 +31,15 @@ class TaskService:
         """
         return await self.task_repository.get_tasks_for_user(user)
 
-    async def get_tasks_for_trip(self, trip_id: int) -> list[Task]:
+    async def get_tasks_for_trip(
+        self, trip_id: int, page: int, size: int, status: TaskStatusEnum | None
+    ) -> list[Task]:
         """
         Получение всех задач конкретной поездки.
 
         Пользователь может получить только будучи членом поездки.
         """
-        return await self.task_repository.get_tasks_for_trip(trip_id)
+        return await self.task_repository.get_tasks_for_trip(trip_id, page, size, status)
 
     async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
         """
