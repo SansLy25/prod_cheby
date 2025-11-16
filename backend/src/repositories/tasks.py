@@ -5,7 +5,7 @@ from sqlalchemy.orm import selectinload
 
 from src.core.db.dependencies import SessionDep
 from src.enums.tasks import TaskStatusEnum
-from src.models import Task, TaskCategory, TaskTemplate, Trip, User, TaskResponsible
+from src.models import Task, TaskCategory, TaskResponsible, TaskTemplate, Trip, User
 from src.repositories.base import BaseRepository
 from src.schemas.tasks import MyTaskReadSchema, TaskCreateSchema, TaskUpdateSchema
 
@@ -52,13 +52,7 @@ class TaskRepository(BaseRepository[Task]):
 
         return tasks_with_status
 
-    async def update_task_status(
-            self,
-            task: Task,
-            user: User,
-            new_status: TaskStatusEnum
-    ) -> Task:
-
+    async def update_task_status(self, task: Task, user: User, new_status: TaskStatusEnum) -> Task:
         if task.is_common:
             task.status = new_status
             self.session.add(task)
@@ -67,25 +61,18 @@ class TaskRepository(BaseRepository[Task]):
             return task
 
         tr = await self.session.execute(
-            select(TaskResponsible)
-            .where(
-                TaskResponsible.task_id == task.id,
-                TaskResponsible.user_id == user.id
-            )
+            select(TaskResponsible).where(TaskResponsible.task_id == task.id, TaskResponsible.user_id == user.id)
         )
         task_responsible: TaskResponsible | None = tr.scalars().first()
 
         if not task_responsible:
-            raise ValueError()
+            raise ValueError
 
         task_responsible.status = new_status
         self.session.add(task_responsible)
         await self.session.commit()
 
-        tr_all = await self.session.execute(
-            select(TaskResponsible.status)
-            .where(TaskResponsible.task_id == task.id)
-        )
+        tr_all = await self.session.execute(select(TaskResponsible.status).where(TaskResponsible.task_id == task.id))
         all_statuses = tr_all.scalars().all()
 
         if all(status == TaskStatusEnum.COMPLETED for status in all_statuses):
@@ -116,11 +103,7 @@ class TaskRepository(BaseRepository[Task]):
 
         if not template.is_common:
             for member in members:
-                assoc = TaskResponsible(
-                    task_id=new_task.id,
-                    user_id=member.id,
-                    status=TaskStatusEnum.PENDING
-                )
+                assoc = TaskResponsible(task_id=new_task.id, user_id=member.id, status=TaskStatusEnum.PENDING)
                 self.session.add(assoc)
 
         await self.session.commit()

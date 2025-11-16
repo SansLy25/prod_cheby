@@ -10,8 +10,14 @@ from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
 from src.models.tasks import Task, TaskCategory
 from src.models.users import User
-from src.schemas.tasks import MyTaskReadSchema, TaskCategorySchema, TaskCreateSchema, TaskReadSchema, TaskUpdateSchema, \
-    StatusSchema
+from src.schemas.tasks import (
+    MyTaskReadSchema,
+    StatusSchema,
+    TaskCategorySchema,
+    TaskCreateSchema,
+    TaskReadSchema,
+    TaskUpdateSchema,
+)
 from src.services.tasks import TaskCategoryService, TaskService, get_task_category_service, get_task_service
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
@@ -96,11 +102,12 @@ async def update_task_in_trip(
     except NotFoundError:
         raise HTTPException(status_code=404, detail="Задача не найдена.") from None
 
+
 @router.post(
     "/trip/{trip_id}/{task_id}/user_status",
     response_model=TaskReadSchema,
     description="Обновление пользовательского статуса задачи, в отличие от"
-                " PATCH /trip/{trip_id}/{task_id} обновляет статус для текущего пользователя, а не для всех.",
+    " PATCH /trip/{trip_id}/{task_id} обновляет статус для текущего пользователя, а не для всех.",
     responses={
         200: {"description": "Задача успешно обновлена."},
         404: {"description": "Задача не найдена."},
@@ -118,6 +125,7 @@ async def update_user_status_in_task(
         return await task_service.update_user_status_in_task(user, status_data, task_id)
     except NotFoundError:
         raise HTTPException(status_code=404, detail="Задача не найдена.") from None
+
 
 @router.get(
     "/trip/{trip_id}/{task_id}",

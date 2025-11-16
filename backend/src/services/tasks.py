@@ -8,7 +8,7 @@ from src.core.error import NotFoundError
 from src.enums.tasks import TaskStatusEnum
 from src.models import Task, TaskCategory, User
 from src.repositories.tasks import TaskCategoryRepository, TaskRepository, get_task_repository
-from src.schemas.tasks import MyTaskReadSchema, TaskCategorySchema, TaskCreateSchema, TaskUpdateSchema, StatusSchema
+from src.schemas.tasks import MyTaskReadSchema, StatusSchema, TaskCategorySchema, TaskCreateSchema, TaskUpdateSchema
 from src.services.base import BaseService
 
 
@@ -84,7 +84,7 @@ class TaskService:
         try:
             return await self.task_repository.update_task_status(task, user, status_data.user_status)
         except ValueError:
-            raise NotFoundError
+            raise NotFoundError from None
 
     async def update_task_in_trip(self, task_id: int, update_data: TaskUpdateSchema) -> Task:
         """

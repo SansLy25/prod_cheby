@@ -9,7 +9,7 @@ from src.enums.tasks import TaskStatusEnum
 from src.integrations.services.climate import WeatherService
 from src.integrations.services.geo import GeoService
 from src.integrations.services.notifications import NotificationService
-from src.models import Task, TaskTemplate, User, TaskResponsible
+from src.models import Task, TaskResponsible, TaskTemplate, User
 from src.models.trips import Trip
 from src.repositories.tasks import TaskRepository, get_task_repository
 from src.repositories.trips import (
@@ -42,7 +42,6 @@ class TripService:
 
     async def match_template(self, template: TaskTemplate, trip_data: dict) -> bool:
         return await self.matcher.match(template, trip_data)
-
 
     async def get_trip(self, trip_id: int) -> Trip:
         """
@@ -89,7 +88,6 @@ class TripService:
         Удаление путешествия, тут прокинута зависимость для Permission.DELETE
         """
         await self.trip_repository.delete(trip)
-
 
     async def create_trip(self, trip_data: TripCreate, owner: User) -> Trip:
         """
