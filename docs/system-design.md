@@ -35,7 +35,7 @@
 
 ## 3. Компоненты системы и потоки данных
 
-![context](/docs/images%20/architecture.svg)
+![context](/docs/images%20/architecture.png)
 
 ### Масштабирование
 
