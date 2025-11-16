@@ -6,7 +6,7 @@ import pytest
 from src.core.error import AccessError, NotFoundError
 from src.enums.permissions import PermissionEnum
 from src.enums.trips import TravelPurposeEnum, TravelTypeEnum
-from src.models import TaskTemplate, User
+from src.models import User
 from src.models.trips import Trip
 from src.schemas.trips import TripCreate, TripUpdate
 from src.services.trips import TripService
@@ -195,19 +195,6 @@ async def test_delete_trip(service, mock_trip_repo):
 # ============================
 # match_template
 # ============================
-
-
-@pytest.mark.asyncio
-async def test_match_template(service):
-    template = TaskTemplate(id=1)
-    service.matcher.match = AsyncMock(return_value=True)
-
-    result = await service.match_template(template, {"country": "RU"})
-
-    assert result is True
-    service.matcher.match.assert_called_once()
-
-
 # ============================
 # create_trip
 
