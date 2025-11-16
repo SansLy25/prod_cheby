@@ -275,18 +275,6 @@
     "is_common": true
   },
   {
-    "title": "Собрать пляжные принадлежности",
-    "description": "Полотенце, купальник, шлепанцы, солнцезащита.",
-    "why_is_important": "Не забыть необходимые вещи для пляжного отдыха.",
-    "due_delta": "-2D",
-    "conditions": {
-      "purpose_types": ["beach", "relaxation"]
-    },
-    "active": true,
-    "categories": ["Вещи", "Одежда"],
-    "is_common": true
-  },
-  {
     "title": "Проверить интернет и VPN",
     "description": "Убедитесь, что связь работает и VPN настроен.",
     "why_is_important": "Для работы и безопасности в международной поездке.",
