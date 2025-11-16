@@ -1,17 +1,21 @@
 from datetime import UTC, datetime
 
-from src.integrations.services.climate import WeatherService
-from src.integrations.services.geo import GeoService
 from src.models import TaskTemplate
+from src.schemas.climate import ClimateResponseSchema
 from src.schemas.tasks import TaskTemplateCondition
 
 
 class TemplateMatcher:
-    def __init__(self, geo_service: GeoService, weather_service: WeatherService) -> None:
-        self.geo_service = geo_service
-        self.weather_service = weather_service
+    def __init__(self) -> None:
+        pass
 
-    async def match(self, template: TaskTemplate, trip_data: dict) -> bool:
+    async def match(
+        self,
+        template: TaskTemplate,
+        trip_data: dict,
+        coords: tuple[float, float] | None,
+        climate: ClimateResponseSchema | None,
+    ) -> bool:
         cond = template.conditions
         if not cond:
             return True
@@ -23,7 +27,7 @@ class TemplateMatcher:
                 self._check_basic(cond, trip_data),
                 self._check_time(cond, trip_data),
                 self._check_location(cond, trip_data),
-                await self._check_climate(cond, trip_data),
+                self._check_climate(cond, coords, climate),
             ]
         )
 
@@ -70,7 +74,12 @@ class TemplateMatcher:
             ]
         )
 
-    async def _check_climate(self, c: TaskTemplateCondition, t: dict) -> bool:
+    def _check_climate(
+        self,
+        c: TaskTemplateCondition,
+        coords: tuple[float, float] | None,
+        climate: ClimateResponseSchema | None,
+    ) -> bool:
         climate_needed = any(
             [
                 c.min_temperature is not None,
@@ -83,22 +92,8 @@ class TemplateMatcher:
         if not climate_needed:
             return True
 
-        if not (t.get("city") or t.get("country")):
+        if not coords or not climate:
             return True
-
-        coords = await self.geo_service.get_coordinates(
-            country=t.get("country") or "",
-            city=t.get("city") or "",
-        )
-        if not coords:
-            return True
-
-        climate = await self.weather_service.get_weather_summary(
-            lat=coords[0],
-            lon=coords[1],
-            start_date=t.get("start_date"),
-            end_date=t.get("end_date"),
-        )
 
         climate_checks = [
             (c.min_temperature is None or climate.min_temperature >= c.min_temperature),

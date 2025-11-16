@@ -1,7 +1,7 @@
 # Как проверять,
 
 Мы используем пару access + refresh токены для авторизации, вот набор access токенов для тестовых пользователей 
-(время жизни access токена установлено 1 день для удобства проверки, в продакшене они должно быть гораздо меньше)
+(время жизни access токена установлено 1 день для удобства проверки, в продакшене оно должно быть гораздо меньше)
 
 
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGV4Lm1vcm96b3YrMUBleGFtcGxlLmNvbSIsImV4cCI6MTc2MzM3OTU2OSwidHlwZSI6ImFjY2VzcyJ9.HkSLhc4UB_oQ9sW2QBvCucJsDoRu3ca69d1e-32b8E8
@@ -15,3 +15,5 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbm5hLmJlbG92YSs0QGV4YW1wbGUuY29
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZXJnZXkua3V6bmV0c292KzVAZXhhbXBsZS5jb20iLCJleHAiOjE3NjMzNzk2NjAsInR5cGUiOiJhY2Nlc3MifQ.vplhJajN1WATRQUbAv2eORSJWnKbZwKTOrnsioCqA_o
 
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvbGdhLnNtaXJub3ZhKzZAZXhhbXBsZS5jb20iLCJleHAiOjE3NjMzNzk2ODIsInR5cGUiOiJhY2Nlc3MifQ.4oixSD3dm1N_Or_R1W9O7YINFlDnccSk1KPmjBzEP0k
+
+Токен просто вставить в поле authorization в swagger
