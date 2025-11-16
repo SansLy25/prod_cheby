@@ -30,6 +30,9 @@ class MyTaskReadSchema(BaseModel):
     user_status: TaskStatusEnum
     is_common: bool
     categories: list[TaskCategorySchema]
+    title: str
+    description: str
+    due_time: datetime
 
 
 class TaskUpdateSchema(BaseModel):
