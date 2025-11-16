@@ -8,7 +8,7 @@ from src.core.error import NotFoundError
 from src.enums.tasks import TaskStatusEnum
 from src.models import Task, TaskCategory, User
 from src.repositories.tasks import TaskCategoryRepository, TaskRepository, get_task_repository
-from src.schemas.tasks import MyTaskReadSchema, TaskCategorySchema, TaskCreateSchema, TaskUpdateSchema
+from src.schemas.tasks import MyTaskReadSchema, TaskCategorySchema, TaskCreateSchema, TaskUpdateSchema, StatusSchema
 from src.services.base import BaseService
 
 
@@ -72,6 +72,19 @@ class TaskService:
         Создание новой задачи для поездки
         """
         return await self.task_repository.create_task_for_trip(trip_id, task_data)
+
+    async def update_user_status_in_task(self, user: User, status_data: StatusSchema, task_id: int) -> Task:
+        """
+        Обновление пользовательского статуса задачи
+        """
+        task = await self.task_repository.get(task_id)
+        if not task:
+            raise NotFoundError
+
+        try:
+            return await self.task_repository.update_task_status(task, user, status_data.user_status)
+        except ValueError:
+            raise NotFoundError
 
     async def update_task_in_trip(self, task_id: int, update_data: TaskUpdateSchema) -> Task:
         """
