@@ -1,0 +1,69 @@
+Name                                         Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------
+src/__init__.py                                  0      0   100%
+src/api/__init__.py                              0      0   100%
+src/api/middlewares.py                          10      5    50%   9-13
+src/api/router.py                                4      0   100%
+src/api/v1/__init__.py                           5      0   100%
+src/api/v1/files.py                             15      2    87%   27, 45
+src/api/v1/health.py                             5      1    80%   8
+src/api/v1/tasks.py                             49     20    59%   38, 59, 81, 100-103, 124-127, 145-148, 166-169, 181
+src/api/v1/trips.py                             27      5    81%   33, 50, 65, 84, 102
+src/api/v1/users.py                             44     21    52%   37-45, 61-68, 82, 97-100, 118-121, 134
+src/core/__init__.py                             0      0   100%
+src/core/base/__init__.py                        0      0   100%
+src/core/cache/__init__.py                       0      0   100%
+src/core/cache/engine.py                         7      2    71%   9-15
+src/core/db/__init__.py                          0      0   100%
+src/core/db/dependencies.py                      9      3    67%   13-15
+src/core/db/engine.py                            7      2    71%   10-11
+src/core/error.py                               10      0   100%
+src/core/s3/__init__.py                          0      0   100%
+src/core/s3/dependencies.py                      7      3    57%   9-11
+src/core/s3/engine.py                           12      6    50%   10, 20-25
+src/core/security.py                            22      1    95%   12
+src/dependencies/__init__.py                     0      0   100%
+src/dependencies/tasks.py                        9      4    56%   16-19
+src/dependencies/trips.py                       22      9    59%   18-21, 30-35
+src/dependencies/users.py                       11      4    64%   15-18
+src/enums/__init__.py                            0      0   100%
+src/enums/permissions.py                         5      0   100%
+src/enums/tasks.py                               6      0   100%
+src/enums/trips.py                              19      0   100%
+src/integrations/__init__.py                     0      0   100%
+src/integrations/services/__init__.py            0      0   100%
+src/integrations/services/climate.py            19      8    58%   12, 16-26, 32-37
+src/integrations/services/geo.py                20     14    30%   10-27
+src/integrations/services/notifications.py       6      2    67%   7-12
+src/main.py                                     26      5    81%   20-25
+src/models/__init__.py                           6      0   100%
+src/models/base.py                               4      0   100%
+src/models/tasks.py                             41      0   100%
+src/models/tokens.py                             7      0   100%
+src/models/trips.py                             19      0   100%
+src/models/users.py                             11      0   100%
+src/repositories/__init__.py                     0      0   100%
+src/repositories/base.py                        39     23    41%   19, 22, 25-26, 29-37, 40-51, 54-56
+src/repositories/tasks.py                      113     92    19%   19-53, 56-84, 87-112, 115, 118-145, 148-172, 182-191, 201, 207
+src/repositories/tokens.py                       7      1    86%   11
+src/repositories/trips.py                       62     37    40%   21-22, 25-27, 30-32, 35-47, 50-61, 64-68, 75-77, 83, 90
+src/repositories/users.py                       22     10    55%   15-17, 20-22, 25-27, 31
+src/schemas/__init__.py                          0      0   100%
+src/schemas/climate.py                           2      0   100%
+src/schemas/files.py                             6      0   100%
+src/schemas/geo.py                               2      2     0%   1-4
+src/schemas/tasks.py                            41      0   100%
+src/schemas/tokens.py                            5      0   100%
+src/schemas/trips.py                            31      0   100%
+src/schemas/users.py                            38     10    74%   13-14, 17-18, 21-22, 25-26, 29-30
+src/services/__init__.py                         0      0   100%
+src/services/base.py                             5      1    80%   8
+src/services/files.py                           25     12    52%   14, 17-23, 26-28, 31-37, 41
+src/services/tasks.py                           55     32    42%   17, 23-26, 39-56, 71, 77, 83-90, 96-100, 106-110, 116, 121, 127-128
+src/services/trips.py                           72     10    86%   74-75, 104-115, 120-122, 141
+src/services/users.py                           69      9    87%   63, 122-129, 139
+src/settings.py                                 26      1    96%   47
+src/utils/__init__.py                            0      0   100%
+src/utils/template_matcher.py                   42     28    33%   15-21, 31-45, 48-63, 66, 74-110
+--------------------------------------------------------------------------
+TOTAL                                         1126    385    66%
