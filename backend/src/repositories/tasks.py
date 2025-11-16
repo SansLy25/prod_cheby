@@ -5,7 +5,7 @@ from sqlalchemy.orm import selectinload
 
 from src.core.db.dependencies import SessionDep
 from src.enums.tasks import TaskStatusEnum
-from src.models import Task, TaskCategory, TaskTemplate, Trip, User
+from src.models import Task, TaskCategory, TaskResponsible, TaskTemplate, Trip, User
 from src.repositories.base import BaseRepository
 from src.schemas.tasks import MyTaskReadSchema, TaskCreateSchema, TaskUpdateSchema
 
@@ -16,12 +16,11 @@ class TaskRepository(BaseRepository[Task]):
     async def get_tasks_for_user(
         self, user: User, page: int, size: int, status: TaskStatusEnum | None, categories_ids: list[int] | None
     ) -> list[tuple[Task, MyTaskReadSchema]]:
-        # Основной запрос — достаем задачи и сразу подгружаем связи, чтобы не было N+1
         stmt = (
             select(self.model)
             .join(self.model.trip)
             .options(
-                selectinload(self.model.responsible_association),  # чтобы получить TaskResponsible
+                selectinload(self.model.responsible_association),
                 selectinload(self.model.categories),
                 selectinload(self.model.trip).selectinload(Trip.members),
             )
@@ -53,7 +52,38 @@ class TaskRepository(BaseRepository[Task]):
 
         return tasks_with_status
 
-    async def create_by_template(self, template: TaskTemplate, trip_dict: dict) -> Task:
+    async def update_task_status(self, task: Task, user: User, new_status: TaskStatusEnum) -> Task:
+        if task.is_common:
+            task.status = new_status
+            self.session.add(task)
+            await self.session.commit()
+            await self.session.refresh(task)
+            return task
+
+        tr = await self.session.execute(
+            select(TaskResponsible).where(TaskResponsible.task_id == task.id, TaskResponsible.user_id == user.id)
+        )
+        task_responsible: TaskResponsible | None = tr.scalars().first()
+
+        if not task_responsible:
+            raise ValueError
+
+        task_responsible.status = new_status
+        self.session.add(task_responsible)
+        await self.session.commit()
+
+        tr_all = await self.session.execute(select(TaskResponsible.status).where(TaskResponsible.task_id == task.id))
+        all_statuses = tr_all.scalars().all()
+
+        if all(status == TaskStatusEnum.COMPLETED for status in all_statuses):
+            task.status = TaskStatusEnum.COMPLETED
+            self.session.add(task)
+            await self.session.commit()
+
+        await self.session.refresh(task)
+        return task
+
+    async def create_by_template(self, template: TaskTemplate, trip_dict: dict, members: list[User]) -> Task:
         start_date = trip_dict["start_date"]
         due_time = start_date + template.due_delta
 
@@ -70,6 +100,13 @@ class TaskRepository(BaseRepository[Task]):
 
         self.session.add(new_task)
         await self.session.flush()
+
+        if not template.is_common:
+            for member in members:
+                assoc = TaskResponsible(task_id=new_task.id, user_id=member.id, status=TaskStatusEnum.PENDING)
+                self.session.add(assoc)
+
+        await self.session.commit()
         await self.session.refresh(new_task)
 
         return new_task
@@ -79,6 +116,7 @@ class TaskRepository(BaseRepository[Task]):
 
     async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
         categories_ids = task_data.categories_ids
+        trip = await self.session.get(Trip, trip_id)
         task_dict = task_data.model_dump(exclude={"categories_ids"})
         task_dict["trip_id"] = trip_id
 
@@ -90,6 +128,16 @@ class TaskRepository(BaseRepository[Task]):
             categories = result.scalars().all()
 
             new_task.categories = categories
+
+        if not new_task.is_common:
+            for member in trip.members:
+                self.session.add(
+                    TaskResponsible(
+                        task_id=new_task.id,
+                        user_id=member.id,
+                        status=TaskStatusEnum.PENDING,
+                    )
+                )
 
         await self.session.commit()
         await self.session.refresh(new_task)
