@@ -33,6 +33,7 @@ class MyTaskReadSchema(BaseModel):
     status: TaskStatusEnum
     user_status: TaskStatusEnum
     is_common: bool
+    trip_id: int
     categories: list[TaskCategorySchema]
     title: str | None = None
     description: str | None = None

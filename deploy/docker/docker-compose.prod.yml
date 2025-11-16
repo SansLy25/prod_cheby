@@ -27,7 +27,6 @@ services:
     ports:
       - "80:80"
     depends_on:
-      #- frontend
       - api
     networks:
       - main
