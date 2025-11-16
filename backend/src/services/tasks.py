@@ -49,6 +49,7 @@ class TaskService:
                 status=task.status,
                 user_status=user_status,
                 is_common=task.is_common,
+                trip_id=task.trip_id,
                 categories=[TaskCategorySchema(id=cat.id, name=cat.name) for cat in task.categories],
             )
             result.append(schema)
