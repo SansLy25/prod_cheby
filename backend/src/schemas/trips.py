@@ -8,14 +8,14 @@ from src.schemas.users import UserPublicReadSchema
 
 
 class TripBase(BaseModel):
-    start_date: datetime
-    end_date: datetime
+    start_date: datetime | None = None
+    end_date: datetime | None = None
     destination_type: DestinationTypeEnum | None = None
     city: str | None = None
     country: str | None = None
     description: str | None = None
-    purpose: TravelPurposeEnum
-    transport: TravelTypeEnum
+    purpose: TravelPurposeEnum | None = None
+    transport: TravelTypeEnum | None = None
     with_kids: bool = False
     with_pets: bool = False
     kids_ages: list[int] = Field(default_factory=list)
