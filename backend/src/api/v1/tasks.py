@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi_cache.decorator import cache
 
 from src.core.error import NotFoundError
 from src.dependencies.tasks import TaskFilterParams
@@ -19,7 +20,6 @@ from src.schemas.tasks import (
     TaskUpdateSchema,
 )
 from src.services.tasks import TaskCategoryService, TaskService, get_task_category_service, get_task_service
-from fastapi_cache.decorator import cache
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
 
