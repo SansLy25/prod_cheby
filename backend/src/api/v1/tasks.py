@@ -3,14 +3,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.dependencies.tasks import TaskFilterParams
 from src.core.error import NotFoundError
+from src.dependencies.tasks import TaskFilterParams
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
 from src.models.tasks import Task, TaskCategory
 from src.models.users import User
-from src.schemas.tasks import TaskCategorySchema, TaskCreateSchema, TaskReadSchema, TaskUpdateSchema
+from src.schemas.tasks import MyTaskReadSchema, TaskCategorySchema, TaskCreateSchema, TaskReadSchema, TaskUpdateSchema
 from src.services.tasks import TaskCategoryService, TaskService, get_task_category_service, get_task_service
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
@@ -18,7 +18,6 @@ router = APIRouter(prefix="/tasks", tags=["Задачи"])
 
 @router.get(
     "/my",
-    response_model=list[TaskReadSchema],
     description="Получение всех задач, за которые отвечает пользователь или которые общие.",
     responses={
         200: {"description": "Задачи успешно получены."},
@@ -28,7 +27,7 @@ async def get_tasks_for_user(
     user: Annotated[User, Depends(get_current_user)],
     task_service: Annotated[TaskService, Depends(get_task_service)],
     filters: Annotated[TaskFilterParams, Depends()],
-) -> Sequence[Task]:
+) -> list[MyTaskReadSchema]:
     return await task_service.get_tasks_for_user(
         user, filters.page, filters.size, filters.status, filters.categories_ids
     )
@@ -49,7 +48,7 @@ async def get_tasks_for_trip(
     trip_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
     filters: Annotated[TaskFilterParams, Depends()],
-) -> list[Task]:
+) -> Sequence[Task]:
     return await task_service.get_tasks_for_trip(
         trip_id, filters.page, filters.size, filters.status, filters.categories_ids
     )

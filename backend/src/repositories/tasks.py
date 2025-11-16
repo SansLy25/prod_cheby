@@ -1,52 +1,57 @@
 from collections.abc import Sequence
 
-from sqlalchemy import select, or_, and_
+from sqlalchemy import and_, or_, select
+from sqlalchemy.orm import selectinload
 
 from src.core.db.dependencies import SessionDep
 from src.enums.tasks import TaskStatusEnum
-from src.models import Task, TaskCategory, TaskTemplate, User, Trip
+from src.models import Task, TaskCategory, TaskTemplate, Trip, User
 from src.repositories.base import BaseRepository
-from src.schemas.tasks import TaskCreateSchema, TaskUpdateSchema
+from src.schemas.tasks import MyTaskReadSchema, TaskCreateSchema, TaskUpdateSchema
 
 
 class TaskRepository(BaseRepository[Task]):
     model = Task
 
     async def get_tasks_for_user(
-        self,
-        user: User,
-        page: int,
-        size: int,
-        status: TaskStatusEnum | None,
-        categories_ids: list[int] | None
-    ):
-
+        self, user: User, page: int, size: int, status: TaskStatusEnum | None, categories_ids: list[int] | None
+    ) -> list[tuple[Task, MyTaskReadSchema]]:
+        # Основной запрос — достаем задачи и сразу подгружаем связи, чтобы не было N+1
         stmt = (
             select(self.model)
             .join(self.model.trip)
-            .outerjoin(Task.responsible_users)
+            .options(
+                selectinload(self.model.responsible_association),  # чтобы получить TaskResponsible
+                selectinload(self.model.categories),
+                selectinload(self.model.trip).selectinload(Trip.members),
+            )
             .where(
                 or_(
-                    User.id == user.id,
-                    and_(
-                        self.model.is_common.is_(True),
-                        Trip.members.any(User.id == user.id),
-                    ),
-                ),
+                    self.model.responsible_users.any(User.id == user.id),
+                    and_(self.model.is_common.is_(True), self.model.trip.has(Trip.members.any(User.id == user.id))),
+                )
             )
-            .distinct()
             .order_by(self.model.due_time.desc())
             .limit(size)
             .offset((page - 1) * size)
         )
 
-        if status:
-            stmt = stmt.where(self.model.status == status)
         if categories_ids:
             stmt = stmt.where(self.model.categories.any(TaskCategory.id.in_(categories_ids)))
 
-        result = await self.session.execute(stmt)
-        return result.scalars().all()
+        result = await self.session.scalars(stmt)
+        tasks: list[Task] = result.all()
+
+        tasks_with_status = []
+        for task in tasks:
+            tr = next((r for r in task.responsible_association if r.user_id == user.id), None)
+            user_status = tr.status if tr else task.status
+            tasks_with_status.append((task, user_status))
+
+        if status is not None:
+            tasks_with_status = [(t, s) for t, s in tasks_with_status if s == status]
+
+        return tasks_with_status
 
     async def create_by_template(self, template: TaskTemplate, trip_dict: dict) -> Task:
         start_date = trip_dict["start_date"]
@@ -130,7 +135,9 @@ class TaskRepository(BaseRepository[Task]):
         if status:
             stmt = stmt.where(self.model.status == status)
         if categories_ids:
-            stmt = stmt.where(self.model.categories.any(TaskCategory.id.in_(categories_ids))).order_by(self.model.due_time.desc())
+            stmt = stmt.where(self.model.categories.any(TaskCategory.id.in_(categories_ids))).order_by(
+                self.model.due_time.desc()
+            )
         stmt = stmt.limit(size).offset((page - 1) * size)
         result = await self.session.scalars(stmt)
         return result.all()
