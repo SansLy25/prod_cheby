@@ -19,6 +19,7 @@ dependencies = [
     "fastapi-cache2>=0.2.2",
     "aiobotocore>=2.25.1",
     "firebase-admin>=7.1.0",
+    "pytest-cov>=7.0.0",
 ]
 
 [dependency-groups]

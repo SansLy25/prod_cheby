@@ -6,7 +6,7 @@ config:
 flowchart TB
     User(["👤 User"]) --> Mobile["📱 Mobile App"]
     Mobile --> Backend["🖥️ Backend API"] & S3["🪣 S3 Storage"]
-    Backend --> Redis["⚡ Redis Cache"] & Database["🗄️ PostgreSQL / DB"] & S3 & ClimateAPI(["🌤️ Climate API"]) & GeoAPI(["📍 Geographical API"])
+    Backend --> Redis["⚡ Redis"] & Database["🗄️ PostgreSQL"] & S3 & ClimateAPI(["🌤️ Climate_API"]) & GeoAPI(["📍 Geographical_API"])
     Mobile@{ shape: internal-storage}
     Backend@{ shape: proc}
     S3@{ shape: cyl}
