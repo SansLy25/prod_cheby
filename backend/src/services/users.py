@@ -119,12 +119,12 @@ class UserService:
         """
         Изменения данных пользователя
         """
+        update_data = update_data.model_dump(exclude_unset=True)
         new_email = update_data.get("email")
         if new_email and new_email != user.email:
             exists = await self.user_repository.get_by_email(new_email)
             if exists:
-                msg = "Пользователь с таким email уже существует"
-                raise ConflictError(msg)
+                raise ConflictError
 
         return await self.user_repository.update(user, update_data)
 
