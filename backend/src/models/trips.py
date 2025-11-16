@@ -4,7 +4,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, Table, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.enums.trips import DestinationTypeEnum, TravelTypeEnum, TravelPurposeEnum
+from src.enums.trips import DestinationTypeEnum, TravelPurposeEnum, TravelTypeEnum
 from src.models.base import Base
 
 trip_members = Table(

@@ -1,10 +1,11 @@
-from typing import Sequence
+from collections.abc import Sequence
+
 from sqlalchemy import select
 
 from src.core.db.dependencies import SessionDep
-from src.models import Task, TaskTemplate, TaskCategory, TaskResponsible, User
+from src.models import Task, TaskCategory, TaskTemplate
 from src.repositories.base import BaseRepository
-from src.schemas.tasks import TaskUpdateSchema, TaskCreateSchema
+from src.schemas.tasks import TaskCreateSchema, TaskUpdateSchema
 
 
 class TaskRepository(BaseRepository[Task]):
@@ -54,7 +55,6 @@ class TaskRepository(BaseRepository[Task]):
         return new_task
 
     async def update_task_for_trip(self, task: Task, task_data: TaskUpdateSchema) -> Task:
-
         data = task_data.model_dump(exclude_unset=True)
         categories_ids = data.pop("categories_ids", None)
 
@@ -81,7 +81,6 @@ class TaskRepository(BaseRepository[Task]):
 
         return task
 
-
     async def get_tasks_for_trip(self, trip_id: int) -> Sequence[Task]:
         stmt = select(Task).where(Task.trip_id == trip_id)
         result = await self.session.scalars(stmt)
@@ -93,7 +92,7 @@ class TaskCategoryRepository(BaseRepository):
 
 
 async def get_task_category_repository(
-session: SessionDep,
+    session: SessionDep,
 ) -> TaskCategoryRepository:
     return TaskCategoryRepository(session)
 

@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from src.core.error import NotFoundError
 from src.dependencies.trips import get_trip_by_permission
@@ -9,8 +9,8 @@ from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
 from src.models.tasks import Task, TaskCategory
 from src.models.users import User
-from src.schemas.tasks import TaskCreateSchema, TaskReadSchema, TaskUpdateSchema, TaskCategorySchema
-from src.services.tasks import TaskService, get_task_service, TaskCategoryService, get_task_category_service
+from src.schemas.tasks import TaskCategorySchema, TaskCreateSchema, TaskReadSchema, TaskUpdateSchema
+from src.services.tasks import TaskCategoryService, TaskService, get_task_category_service, get_task_service
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
 
@@ -56,7 +56,7 @@ async def get_tasks_for_trip(
     responses={
         201: {"description": "Задача успешно создана."},
         403: {"description": "Нет прав на изменение этой поездки."},
-        404: {"description": "Поездка не найдена."}
+        404: {"description": "Поездка не найдена."},
     },
     dependencies=[Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
 )
@@ -87,7 +87,7 @@ async def update_task_in_trip(
     try:
         return await task_service.update_task_in_trip(task_id, task_data)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Задача не найдена.")
+        raise HTTPException(status_code=404, detail="Задача не найдена.") from None
 
 
 @router.get(
@@ -108,7 +108,8 @@ async def get_task_in_trip(
     try:
         return await task_service.get_task(task_id)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Задача не найдена.")
+        raise HTTPException(status_code=404, detail="Задача не найдена.") from None
+
 
 @router.delete(
     "/trip/{trip_id}/{task_id}",
@@ -128,7 +129,7 @@ async def delete_task_in_trip(
     try:
         await task_service.delete_task_in_trip(trip_id)
     except NotFoundError:
-        raise HTTPException(status_code=404, detail="Задача не найдена.")
+        raise HTTPException(status_code=404, detail="Задача не найдена.") from None
 
 
 @router.get(
@@ -138,8 +139,6 @@ async def delete_task_in_trip(
     responses={200: {"description": "Получены все категории"}},
 )
 async def get_categories(
-    category_service: Annotated[
-        TaskCategoryService, Depends(get_task_category_service)
-    ],
+    category_service: Annotated[TaskCategoryService, Depends(get_task_category_service)],
 ) -> Sequence[TaskCategory]:
     return await category_service.get_categories()

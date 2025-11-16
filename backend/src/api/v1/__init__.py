@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from src.api.v1 import files, trips, users, tasks
+from src.api.v1 import files, tasks, trips, users
 
 v1_router = APIRouter(prefix="/v1")
 

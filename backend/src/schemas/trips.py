@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from src.enums.trips import DestinationTypeEnum, TravelTypeEnum, TravelPurposeEnum
+from src.enums.trips import DestinationTypeEnum, TravelPurposeEnum, TravelTypeEnum
 from src.schemas.tasks import TaskReadSchema
 from src.schemas.users import UserPublicReadSchema
 

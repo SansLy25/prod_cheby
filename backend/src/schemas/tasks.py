@@ -36,8 +36,6 @@ class TaskCreateSchema(BaseModel):
     is_common: bool
 
 
-
-
 class TaskTemplateCondition(BaseModel):
     with_pets: bool | None = None
     with_kids: bool | None = None

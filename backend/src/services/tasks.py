@@ -4,10 +4,10 @@ from typing import Annotated
 from fastapi import Depends
 
 from src.core.db.dependencies import SessionDep
-from src.core.error import AccessError, NotFoundError
-from src.models import TaskCategory, User, Task
+from src.core.error import NotFoundError
+from src.models import Task, TaskCategory, User
 from src.repositories.tasks import TaskCategoryRepository, TaskRepository, get_task_repository
-from src.schemas.tasks import TaskUpdateSchema, TaskCreateSchema
+from src.schemas.tasks import TaskCreateSchema, TaskUpdateSchema
 from src.services.base import BaseService
 
 
@@ -38,11 +38,7 @@ class TaskService:
         """
         return await self.task_repository.get_tasks_for_trip(trip_id)
 
-    async def create_task_for_trip(
-        self,
-        trip_id: int,
-        task_data: TaskCreateSchema
-    ) -> Task:
+    async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
         """
         Создание новой задачи для поездки
         """
@@ -52,7 +48,6 @@ class TaskService:
         """
         Обновление задачи внутри поездки
         """
-
         task = await self.task_repository.get(task_id)
         if not task:
             raise NotFoundError
@@ -74,6 +69,7 @@ async def get_task_service(
     task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
 ) -> TaskService:
     return TaskService(task_repository)
+
 
 class TaskCategoryService(BaseService[TaskCategoryRepository]):
     async def get_categories(self) -> Sequence[TaskCategory]:
