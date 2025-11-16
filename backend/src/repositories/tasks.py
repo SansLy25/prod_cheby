@@ -76,7 +76,7 @@ class TaskRepository(BaseRepository[Task]):
         task_responsible: TaskResponsible | None = tr.scalars().first()
 
         if not task_responsible:
-            raise ValueError("Пользователь не ответственный за эту задачу")
+            raise ValueError()
 
         task_responsible.status = new_status
         self.session.add(task_responsible)
@@ -133,6 +133,7 @@ class TaskRepository(BaseRepository[Task]):
 
     async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
         categories_ids = task_data.categories_ids
+        trip = await self.session.get(Trip, trip_id)
         task_dict = task_data.model_dump(exclude={"categories_ids"})
         task_dict["trip_id"] = trip_id
 
@@ -144,6 +145,16 @@ class TaskRepository(BaseRepository[Task]):
             categories = result.scalars().all()
 
             new_task.categories = categories
+
+        if not new_task.is_common:
+            for member in trip.members:
+                self.session.add(
+                    TaskResponsible(
+                        task_id=new_task.id,
+                        user_id=member.id,
+                        status=TaskStatusEnum.PENDING,
+                    )
+                )
 
         await self.session.commit()
         await self.session.refresh(new_task)
