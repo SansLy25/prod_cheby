@@ -32,14 +32,21 @@ class TaskService:
         return await self.task_repository.get_tasks_for_user(user)
 
     async def get_tasks_for_trip(
-        self, trip_id: int, page: int, size: int, status: TaskStatusEnum | None
+        self,
+        trip_id: int,
+        page: int,
+        size: int,
+        status: TaskStatusEnum | None,
+        categories_ids: list[int] | None,
     ) -> list[Task]:
         """
         Получение всех задач конкретной поездки.
 
         Пользователь может получить только будучи членом поездки.
         """
-        return await self.task_repository.get_tasks_for_trip(trip_id, page, size, status)
+        return await self.task_repository.get_tasks_for_trip(
+            trip_id, page, size, status, categories_ids
+        )
 
     async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
         """

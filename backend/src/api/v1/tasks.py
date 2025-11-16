@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from src.core.error import NotFoundError
 from src.dependencies.trips import get_trip_by_permission
@@ -48,8 +48,9 @@ async def get_tasks_for_trip(
     page: int = 1,
     size: int = 50,
     status: TaskStatusEnum | None = None,
+    categories_ids: list[int] | None = Query(None),
 ) -> list[Task]:
-    return await task_service.get_tasks_for_trip(trip_id, page, size, status)
+    return await task_service.get_tasks_for_trip(trip_id, page, size, status, categories_ids)
 
 
 @router.post(

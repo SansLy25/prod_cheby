@@ -83,11 +83,18 @@ class TaskRepository(BaseRepository[Task]):
         return task
 
     async def get_tasks_for_trip(
-        self, trip_id: int, page: int, size: int, status: TaskStatusEnum | None
+        self,
+        trip_id: int,
+        page: int,
+        size: int,
+        status: TaskStatusEnum | None,
+        categories_ids: list[int] | None,
     ) -> Sequence[Task]:
         stmt = select(Task).where(Task.trip_id == trip_id)
         if status:
             stmt = stmt.where(Task.status == status)
+        if categories_ids:
+            stmt = stmt.where(Task.categories.any(TaskCategory.id.in_(categories_ids)))
         stmt = stmt.limit(size).offset((page - 1) * size)
         result = await self.session.scalars(stmt)
         return result.all()
