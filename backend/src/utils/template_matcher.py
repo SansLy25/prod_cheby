@@ -93,7 +93,12 @@ class TemplateMatcher:
         if not coords:
             return True
 
-        climate = await self.weather_service.get_weather_summary(coords.lat, coords.lon)
+        climate = await self.weather_service.get_weather_summary(
+            lat=coords[0],
+            lon=coords[1],
+            start_date=t.get("start_date"),
+            end_date=t.get("end_date"),
+        )
 
         climate_checks = [
             (c.min_temperature is None or climate.min_temperature >= c.min_temperature),

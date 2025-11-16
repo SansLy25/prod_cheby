@@ -1,42 +1,27 @@
-import asyncio
-
 import aiohttp
 from aiohttp import ClientError
 
-from src.schemas.geo import GeoResponseSchema
 from src.settings import settings
 
 
 class GeoService:
     @staticmethod
-    async def get_coordinates(
-        query: str | None = None, city: str | None = None, country: str | None = None
-    ) -> GeoResponseSchema:
-        base_url = settings.GEO_BASE_URL
+    async def get_coordinates(city: str, country: str) -> tuple[float, float] | None:
+        base_url = "https://geocode-maps.yandex.ru/v1/"
+        params = {"apikey": settings.GEO_API_KEY, "geocode": f"{city}, {country}", "format": "json"}
 
-        # Выбираем способ запроса
-        if query:
-            params = {"q": query, "api_key": settings.GEO_API_KEY}
-        else:
-            params = {
-                "city": city or "",
-                "country": country or "",
-                "api_key": settings.GEO_API_KEY,
-            }
+        try:
+            async with aiohttp.ClientSession() as session, session.get(base_url, params=params) as resp:
+                data = await resp.json()
 
-        # Максимум 2 попытки
-        for _ in range(2):
-            try:
-                async with aiohttp.ClientSession() as session, session.get(base_url, params=params) as resp:
-                    data = await resp.json()
+                feature_member = data.get("response", {}).get("GeoObjectCollection", {}).get("featureMember", [])
+                if not feature_member:
+                    return None
 
-                    if isinstance(data, list) and data:
-                        item = data[0]
-                        lat = float(item.get("lat", 0.0))
-                        lon = float(item.get("lon", 0.0))
-                        return GeoResponseSchema(lat=lat, lon=lon)
+                pos = feature_member[0]["GeoObject"]["Point"]["pos"]
+                lon_str, lat_str = pos.split()
+                return float(lat_str), float(lon_str)
 
-            except (TimeoutError, ClientError):
-                await asyncio.sleep(1)
-
-        return GeoResponseSchema(lat=0.0, lon=0.0)
+        except (TimeoutError, ClientError, KeyError, ValueError):
+            msg = "Ошибка при запросе координат"
+            raise RuntimeError(msg) from None
