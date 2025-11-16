@@ -1,16 +1,52 @@
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import select, or_, and_
 
 from src.core.db.dependencies import SessionDep
 from src.enums.tasks import TaskStatusEnum
-from src.models import Task, TaskCategory, TaskTemplate
+from src.models import Task, TaskCategory, TaskTemplate, User, Trip
 from src.repositories.base import BaseRepository
 from src.schemas.tasks import TaskCreateSchema, TaskUpdateSchema
 
 
 class TaskRepository(BaseRepository[Task]):
     model = Task
+
+    async def get_tasks_for_user(
+        self,
+        user: User,
+        page: int,
+        size: int,
+        status: TaskStatusEnum | None,
+        categories_ids: list[int] | None
+    ):
+
+        stmt = (
+            select(self.model)
+            .join(self.model.trip)
+            .outerjoin(Task.responsible_users)
+            .where(
+                or_(
+                    User.id == user.id,
+                    and_(
+                        self.model.is_common.is_(True),
+                        Trip.members.any(User.id == user.id),
+                    ),
+                ),
+            )
+            .distinct()
+            .order_by(self.model.due_time.desc())
+            .limit(size)
+            .offset((page - 1) * size)
+        )
+
+        if status:
+            stmt = stmt.where(self.model.status == status)
+        if categories_ids:
+            stmt = stmt.where(self.model.categories.any(TaskCategory.id.in_(categories_ids)))
+
+        result = await self.session.execute(stmt)
+        return result.scalars().all()
 
     async def create_by_template(self, template: TaskTemplate, trip_dict: dict) -> Task:
         start_date = trip_dict["start_date"]
@@ -90,11 +126,11 @@ class TaskRepository(BaseRepository[Task]):
         status: TaskStatusEnum | None,
         categories_ids: list[int] | None,
     ) -> Sequence[Task]:
-        stmt = select(Task).where(Task.trip_id == trip_id)
+        stmt = select(self.model).where(self.model.trip_id == trip_id)
         if status:
-            stmt = stmt.where(Task.status == status)
+            stmt = stmt.where(self.model.status == status)
         if categories_ids:
-            stmt = stmt.where(Task.categories.any(TaskCategory.id.in_(categories_ids)))
+            stmt = stmt.where(self.model.categories.any(TaskCategory.id.in_(categories_ids))).order_by(self.model.due_time.desc())
         stmt = stmt.limit(size).offset((page - 1) * size)
         result = await self.session.scalars(stmt)
         return result.all()

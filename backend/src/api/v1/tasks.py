@@ -1,13 +1,13 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from src.dependencies.tasks import TaskFilterParams
 from src.core.error import NotFoundError
 from src.dependencies.trips import get_trip_by_permission
 from src.dependencies.users import get_current_user
 from src.enums.permissions import PermissionEnum
-from src.enums.tasks import TaskStatusEnum
 from src.models.tasks import Task, TaskCategory
 from src.models.users import User
 from src.schemas.tasks import TaskCategorySchema, TaskCreateSchema, TaskReadSchema, TaskUpdateSchema
@@ -27,8 +27,11 @@ router = APIRouter(prefix="/tasks", tags=["Задачи"])
 async def get_tasks_for_user(
     user: Annotated[User, Depends(get_current_user)],
     task_service: Annotated[TaskService, Depends(get_task_service)],
+    filters: Annotated[TaskFilterParams, Depends()],
 ) -> Sequence[Task]:
-    return await task_service.get_tasks_for_user(user)
+    return await task_service.get_tasks_for_user(
+        user, filters.page, filters.size, filters.status, filters.categories_ids
+    )
 
 
 @router.get(
@@ -45,12 +48,11 @@ async def get_tasks_for_user(
 async def get_tasks_for_trip(
     trip_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
-    page: int = 1,
-    size: int = 50,
-    status: TaskStatusEnum | None = None,
-    categories_ids: list[int] | None = Query(None),
+    filters: Annotated[TaskFilterParams, Depends()],
 ) -> list[Task]:
-    return await task_service.get_tasks_for_trip(trip_id, page, size, status, categories_ids)
+    return await task_service.get_tasks_for_trip(
+        trip_id, filters.page, filters.size, filters.status, filters.categories_ids
+    )
 
 
 @router.post(

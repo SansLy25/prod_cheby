@@ -25,11 +25,11 @@ class TaskService:
             raise NotFoundError
         return task
 
-    async def get_tasks_for_user(self, user: User) -> list[Task]:
+    async def get_tasks_for_user(self, user: User, page, size, status, categories_ids) -> list[Task]:
         """
         Получение всех задач, за которые отвечает пользователь или которые общие
         """
-        return await self.task_repository.get_tasks_for_user(user)
+        return await self.task_repository.get_tasks_for_user(user, page, size, status, categories_ids)
 
     async def get_tasks_for_trip(
         self,
