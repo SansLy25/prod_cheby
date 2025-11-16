@@ -1,8 +1,8 @@
 """init
 
-Revision ID: 7e75e3007f1d
+Revision ID: 435ad978c0bb
 Revises:
-Create Date: 2025-11-16 01:38:00.620805
+Create Date: 2025-11-16 03:57:48.558293
 
 """
 
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "7e75e3007f1d"
+revision: str = "435ad978c0bb"
 down_revision: str | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
