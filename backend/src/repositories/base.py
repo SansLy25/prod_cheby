@@ -25,7 +25,7 @@ class BaseRepository(Generic[model_type]):
         await self.session.delete(instance)
         await self.session.commit()
 
-    async def update_with_members(self, instance: model_type, data: update_schema_type | dict) -> model_type:
+    async def update(self, instance: model_type, data: update_schema_type | dict) -> model_type:
         if isinstance(data, BaseModel):
             data = data.model_dump(exclude_unset=True)
 
@@ -36,7 +36,7 @@ class BaseRepository(Generic[model_type]):
         await self.session.refresh(instance)
         return instance
 
-    async def create_by_owner_id(self, data: create_schema_type | dict) -> model_type:
+    async def create(self, data: create_schema_type | dict) -> model_type:
         instance = self.model(**data.model_dump()) if isinstance(data, BaseModel) else self.model(**data)
 
         self.session.add(instance)

@@ -1,6 +1,11 @@
+from collections.abc import Sequence
+
+from sqlalchemy import select
+
 from src.core.db.dependencies import SessionDep
-from src.models import Task, TaskTemplate
+from src.models import Task, TaskCategory, TaskTemplate
 from src.repositories.base import BaseRepository
+from src.schemas.tasks import TaskCreateSchema, TaskUpdateSchema
 
 
 class TaskRepository(BaseRepository[Task]):
@@ -26,6 +31,70 @@ class TaskRepository(BaseRepository[Task]):
         await self.session.refresh(new_task)
 
         return new_task
+
+    async def get_task_by_id(self, task_id: int) -> Task | None:
+        return await self.session.get(Task, task_id)
+
+    async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
+        categories_ids = task_data.categories_ids
+        task_dict = task_data.model_dump(exclude={"categories_ids"})
+        task_dict["trip_id"] = trip_id
+
+        new_task = await self.create(task_dict)
+
+        if categories_ids:
+            query = select(TaskCategory).where(TaskCategory.id.in_(categories_ids))
+            result = await self.session.execute(query)
+            categories = result.scalars().all()
+
+            new_task.categories = categories
+
+        await self.session.commit()
+        await self.session.refresh(new_task)
+
+        return new_task
+
+    async def update_task_for_trip(self, task: Task, task_data: TaskUpdateSchema) -> Task:
+        data = task_data.model_dump(exclude_unset=True)
+        categories_ids = data.pop("categories_ids", None)
+
+        if data:
+            await super().update(task, data)
+
+        if categories_ids is None:
+            return task
+
+        if not categories_ids:
+            task.categories = []
+            await self.session.commit()
+            await self.session.refresh(task)
+            return task
+
+        query = select(TaskCategory).where(TaskCategory.id.in_(categories_ids))
+        result = await self.session.execute(query)
+        categories = result.scalars().all()
+
+        task.categories = categories
+
+        await self.session.commit()
+        await self.session.refresh(task)
+
+        return task
+
+    async def get_tasks_for_trip(self, trip_id: int) -> Sequence[Task]:
+        stmt = select(Task).where(Task.trip_id == trip_id)
+        result = await self.session.scalars(stmt)
+        return result.all()
+
+
+class TaskCategoryRepository(BaseRepository):
+    model = TaskCategory
+
+
+async def get_task_category_repository(
+    session: SessionDep,
+) -> TaskCategoryRepository:
+    return TaskCategoryRepository(session)
 
 
 async def get_task_repository(

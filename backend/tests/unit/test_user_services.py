@@ -32,7 +32,7 @@ def user_service(mock_user_repo, mock_token_repo):
 @pytest.mark.asyncio
 async def test_register_user(user_service, mock_user_repo, mock_token_repo):
     mock_user = User(id=1, email="test@example.com", first_name="test", second_name="test")
-    mock_user_repo.create_by_owner_id.return_value = mock_user
+    mock_user_repo.create.return_value = mock_user
     user_create = UserCreateSchema(
         email="test@example.com", password="passwordSDf123.", first_name="test", second_name="test"
     )
@@ -47,13 +47,13 @@ async def test_register_user(user_service, mock_user_repo, mock_token_repo):
         assert result.tokens.access_token
         assert result.tokens.refresh_token
 
-        mock_user_repo.create_by_owner_id.assert_called_once()
-        mock_token_repo.create_by_owner_id.assert_called_once()
+        mock_user_repo.create.assert_called_once()
+        mock_token_repo.create.assert_called_once()
 
 
 @pytest.mark.asyncio
 async def test_register_user_conflict(user_service, mock_user_repo):
-    mock_user_repo.create_by_owner_id.side_effect = ConflictError
+    mock_user_repo.create.side_effect = ConflictError
     user_create = UserCreateSchema(
         email="test@example.com", password="passwordSDf123.", first_name="test", second_name="test"
     )
@@ -76,7 +76,7 @@ async def test_login_user(user_service, mock_user_repo, mock_token_repo):
         assert result.refresh_token
 
         mock_user_repo.get_by_email.assert_called_once_with("test@example.com")
-        mock_token_repo.create_by_owner_id.assert_called_once()
+        mock_token_repo.create.assert_called_once()
 
 
 @pytest.mark.asyncio
@@ -123,7 +123,7 @@ async def test_refresh_token_success(user_service, mock_user_repo, mock_token_re
         assert result.access_token
 
         mock_token_repo.delete.assert_called_once_with(mock_token)
-        mock_token_repo.create_by_owner_id.assert_called_once()
+        mock_token_repo.create.assert_called_once()
 
 
 @pytest.mark.asyncio

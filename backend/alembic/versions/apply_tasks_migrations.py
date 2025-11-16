@@ -9,7 +9,7 @@ from sqlalchemy.sql import column, table
 from alembic import op
 
 revision = "seed_task_templates"
-down_revision = "8f7f7e7d8c3c"
+down_revision = "435ad978c0bb"
 branch_labels = None
 depends_on = None
 

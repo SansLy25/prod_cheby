@@ -4,7 +4,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, Table, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.enums.trips import DestinationTypeEnum, TravelTypeEnum
+from src.enums.trips import DestinationTypeEnum, TravelPurposeEnum, TravelTypeEnum
 from src.models.base import Base
 
 trip_members = Table(
@@ -23,10 +23,10 @@ class Trip(Base):
     start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     end_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     destination_type: Mapped[DestinationTypeEnum | None]
-    city: Mapped[str | None]
+    city: Mapped[str]
     country: Mapped[str | None]
     description: Mapped[str | None] = mapped_column(Text)
-    purpose: Mapped[str | None] = mapped_column(Text)
+    purpose: Mapped[TravelPurposeEnum]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
     transport: Mapped[TravelTypeEnum]
     with_kids: Mapped[bool]

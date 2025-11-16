@@ -46,7 +46,7 @@ class UserService:
             expires_delta=timedelta(seconds=settings.REFRESH_TOKEN_LIFETIME),
             token_type="refresh",
         )
-        await self.token_repository.create_by_owner_id({"token_hash": get_string_hash(token), "id": token_id})
+        await self.token_repository.create({"token_hash": get_string_hash(token), "id": token_id})
         return token
 
     async def register(self, user_create: UserCreateSchema) -> UserRegisterSchema:
@@ -58,7 +58,7 @@ class UserService:
         user_create_dict["password_hash"] = get_string_hash(user_create.password)
 
         try:
-            user = await self.user_repository.create_by_owner_id(user_create_dict)
+            user = await self.user_repository.create(user_create_dict)
         except IntegrityError:
             raise ConflictError from None
 
@@ -119,14 +119,14 @@ class UserService:
         """
         Изменения данных пользователя
         """
+        update_data = update_data.model_dump(exclude_unset=True)
         new_email = update_data.get("email")
         if new_email and new_email != user.email:
             exists = await self.user_repository.get_by_email(new_email)
             if exists:
-                msg = "Пользователь с таким email уже существует"
-                raise ConflictError(msg)
+                raise ConflictError
 
-        return await self.user_repository.update_with_members(user, update_data)
+        return await self.user_repository.update(user, update_data)
 
     async def get_user_with_search(self, email_search_string: str) -> Sequence[User]:
         return await self.user_repository.get_by_contains_in_email(email_search_string, 10)
