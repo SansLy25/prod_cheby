@@ -18,6 +18,7 @@ from src.repositories.trips import (
     get_task_template_repository,
     get_trip_repository,
 )
+from src.schemas.climate import ClimateResponseSchema
 from src.schemas.trips import TripCreate, TripUpdate
 from src.utils.template_matcher import TemplateMatcher
 
@@ -38,10 +39,16 @@ class TripService:
         self.notification_service = notification_service
         self.weather_service = weather_service
         self.geo_service = geo_service
-        self.matcher = TemplateMatcher(geo_service, weather_service)
+        self.matcher = TemplateMatcher()
 
-    async def match_template(self, template: TaskTemplate, trip_data: dict) -> bool:
-        return await self.matcher.match(template, trip_data)
+    async def match_template(
+        self,
+        template: TaskTemplate,
+        trip_data: dict,
+        coords: tuple[float, float] | None,
+        climate: ClimateResponseSchema | None,
+    ) -> bool:
+        return await self.matcher.match(template, trip_data, coords, climate)
 
     async def get_trip(self, trip_id: int) -> Trip:
         """
@@ -98,10 +105,31 @@ class TripService:
 
         trip = await self.trip_repository.create_by_owner_id(trip_data_dict, owner.id)
         tasks = []
-        # TODO: переместить в репозиторий
+
         if auto_generate:
+            coords = None
+            climate = None
+
+            if trip_data_dict.get("city") or trip_data_dict.get("country"):
+                try:
+                    coords = await self.geo_service.get_coordinates(
+                        country=trip_data_dict.get("country") or "",
+                        city=trip_data_dict.get("city") or "",
+                    )
+
+                    if coords:
+                        climate = await self.weather_service.get_weather_summary(
+                            lat=coords[0],
+                            lon=coords[1],
+                            start_date=trip_data_dict.get("start_date"),
+                            end_date=trip_data_dict.get("end_date"),
+                        )
+                except Exception:
+                    pass
+
+            # TODO: переместить в репозиторий
             for template in await self.template_repository.all():
-                if await self.match_template(template, trip_data_dict):
+                if await self.match_template(template, trip_data_dict, coords, climate):
                     due_time = trip.start_date + template.due_delta
                     task = Task(
                         trip_id=trip.id,
@@ -113,6 +141,7 @@ class TripService:
                         categories=list(template.categories),
                     )
                     tasks.append(task)
+
             self.task_repository.session.add_all(tasks)
             await self.task_repository.session.flush()
 
