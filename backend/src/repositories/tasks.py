@@ -1,10 +1,10 @@
-from pyasn1.type.univ import Sequence
+from typing import Sequence
 from sqlalchemy import select
 
 from src.core.db.dependencies import SessionDep
 from src.models import Task, TaskTemplate, TaskCategory, TaskResponsible, User
 from src.repositories.base import BaseRepository
-from src.schemas.tasks import TaskUpdateSchema
+from src.schemas.tasks import TaskUpdateSchema, TaskCreateSchema
 
 
 class TaskRepository(BaseRepository[Task]):
@@ -34,47 +34,53 @@ class TaskRepository(BaseRepository[Task]):
     async def get_task_by_id(self, task_id: int) -> Task | None:
         return await self.session.get(Task, task_id)
 
-    async def get_tasks_for_user(self, user: User) -> list[Task]:
-        stmt = (
-            select(Task)
-            .join(TaskResponsible, isouter=True)
-            .where((TaskResponsible.user_id == user.id) | (TaskResponsible.user_id is None))
-        )
-        result = await self.session.scalars(stmt)
-        return list(result.all())  # у меня PyCharm ругается на типизацию без list()
+    async def create_task_for_trip(self, trip_id: int, task_data: TaskCreateSchema) -> Task:
+        categories_ids = task_data.categories_ids
+        task_dict = task_data.model_dump(exclude={"categories_ids"})
+        task_dict["trip_id"] = trip_id
 
-    async def create_task_for_trip(
-            self, trip_id: int, task_data: dict, responsible_user_ids: list[int] | None = None
-    ) -> Task:
+        new_task = await self.create(task_dict)
 
-        pass
+        if categories_ids:
+            query = select(TaskCategory).where(TaskCategory.id.in_(categories_ids))
+            result = await self.session.execute(query)
+            categories = result.scalars().all()
 
-    async def update_task_in_trip(
-            self, trip_id: int, task_id: int, update_data: dict | TaskUpdateSchema
-    ) -> Task | None:
-        stmt = select(Task).where(Task.id == task_id, Task.trip_id == trip_id)
-        result = await self.session.scalars(stmt)
-        task = result.first()
-        if task is None:
-            return None
+            new_task.categories = categories
 
-        update_dict = update_data.model_dump(exclude_unset=True) if hasattr(update_data, "model_dump") else update_data
+        await self.session.commit()
+        await self.session.refresh(new_task)
 
-        for key, value in update_dict.items():
-            setattr(task, key, value)
+        return new_task
+
+    async def update_task_for_trip(self, task: Task, task_data: TaskUpdateSchema) -> Task:
+
+        data = task_data.model_dump(exclude_unset=True)
+        categories_ids = data.pop("categories_ids", None)
+
+        if data:
+            await super().update(task, data)
+
+        if categories_ids is None:
+            return task
+
+        if not categories_ids:
+            task.categories = []
+            await self.session.commit()
+            await self.session.refresh(task)
+            return task
+
+        query = select(TaskCategory).where(TaskCategory.id.in_(categories_ids))
+        result = await self.session.execute(query)
+        categories = result.scalars().all()
+
+        task.categories = categories
 
         await self.session.commit()
         await self.session.refresh(task)
+
         return task
 
-    async def delete_task_in_trip(self, trip_id: int, task_id: int) -> None:
-        stmt = select(Task).where(Task.id == task_id, Task.trip_id == trip_id)
-        result = await self.session.scalars(stmt)
-        task = result.first()
-        if not task:
-            return
-        await self.session.delete(task)
-        await self.session.commit()
 
     async def get_tasks_for_trip(self, trip_id: int) -> Sequence[Task]:
         stmt = select(Task).where(Task.trip_id == trip_id)

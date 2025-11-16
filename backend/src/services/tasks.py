@@ -7,7 +7,7 @@ from src.core.db.dependencies import SessionDep
 from src.core.error import AccessError, NotFoundError
 from src.models import TaskCategory, User, Task
 from src.repositories.tasks import TaskCategoryRepository, TaskRepository, get_task_repository
-from src.schemas.tasks import TaskUpdateSchema
+from src.schemas.tasks import TaskUpdateSchema, TaskCreateSchema
 from src.services.base import BaseService
 
 
@@ -41,39 +41,33 @@ class TaskService:
     async def create_task_for_trip(
         self,
         trip_id: int,
-        task_data: dict,
-        responsible_user_ids: list[int] | None,
+        task_data: TaskCreateSchema
     ) -> Task:
         """
         Создание новой задачи для поездки
         """
-        return await self.task_repository.create_task_for_trip(trip_id, task_data, responsible_user_ids)
+        return await self.task_repository.create_task_for_trip(trip_id, task_data)
 
-    async def update_task_in_trip(self, trip_id: int, task_id: int, update_data: TaskUpdateSchema, user: User) -> Task:
+    async def update_task_in_trip(self, task_id: int, update_data: TaskUpdateSchema) -> Task:
         """
         Обновление задачи внутри поездки
         """
-        task = await self.task_repository.update_task_in_trip(trip_id, task_id, update_data)
+
+        task = await self.task_repository.get(task_id)
         if not task:
             raise NotFoundError
 
-        if user.id not in [u.id for u in task.responsible_users]:
-            raise AccessError
+        return await self.task_repository.update_task_for_trip(task, update_data)
 
-        return task
-
-    async def delete_task_in_trip(self, trip_id: int, task_id: int, user: User) -> None:
+    async def delete_task_in_trip(self, task_id: int) -> None:
         """
-        Удаление задачи внутри поездки
+        Удаление задачи внутри поездки, зависимость гарантирует права пользователя на это.
         """
-        task = await self.task_repository.get_task_by_id(task_id)
-        if not task or task.trip_id != trip_id:
+        task = await self.task_repository.get(task_id)
+        if not task:
             raise NotFoundError
 
-        if user.id not in [u.id for u in task.responsible_users]:
-            raise AccessError
-
-        await self.task_repository.delete_task_in_trip(trip_id, task_id)
+        await self.task_repository.delete(task)
 
 
 async def get_task_service(

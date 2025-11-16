@@ -36,8 +36,8 @@ async def get_tasks_for_user(
     description="Получение всех задач конкретной поездки.",
     responses={
         200: {"description": "Задачи успешно получены."},
-        401: {"description": "Пользователь не авторизован."},
         403: {"description": "Нет прав на просмотр задач этой поездки."},
+        404: {"description": "Поездка не найдена."},
     },
     dependencies=[Depends(get_trip_by_permission(PermissionEnum.READ))],
 )
@@ -51,32 +51,21 @@ async def get_tasks_for_trip(
 @router.post(
     "/trip/{trip_id}",
     response_model=TaskReadSchema,
+    status_code=status.HTTP_201_CREATED,
     description="Создание задачи для конкретной поездки.",
     responses={
         201: {"description": "Задача успешно создана."},
-        401: {"description": "Пользователь не авторизован."},
         403: {"description": "Нет прав на изменение этой поездки."},
+        404: {"description": "Поездка не найдена."}
     },
     dependencies=[Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
 )
 async def create_task_for_trip(
     trip_id: int,
     task_data: TaskCreateSchema,
-    user: Annotated[User, Depends(get_current_user)],
     task_service: Annotated[TaskService, Depends(get_task_service)],
-) -> TaskReadSchema:
-    # Превращаем Pydantic объект в словарь
-    task_dict = task_data.model_dump()
-    task_dict["trip_id"] = trip_id
-
-    # Вызываем сервис, передавая словарь вместо объекта
-    created_task = await task_service.create_task_for_trip(
-        trip_id=trip_id,
-        task_data=task_dict,  # <-- передаем словарь
-        responsible_user_ids=None,
-    )
-
-    return created_task
+) -> Task:
+    return await task_service.create_task_for_trip(trip_id, task_data)
 
 
 @router.patch(
@@ -86,14 +75,19 @@ async def create_task_for_trip(
     responses={
         200: {"description": "Задача успешно обновлена."},
         404: {"description": "Задача не найдена."},
+        403: {"description": "Нет прав на получение задачи."},
     },
     dependencies=[Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
 )
 async def update_task_in_trip(
     task_id: int,
+    task_data: TaskUpdateSchema,
     task_service: Annotated[TaskService, Depends(get_task_service)],
 ) -> Task:
-    pass
+    try:
+        return await task_service.update_task_in_trip(task_id, task_data)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Задача не найдена.")
 
 
 @router.get(
@@ -102,13 +96,12 @@ async def update_task_in_trip(
     description="Получение задачи для конкретного путешествия, проверка прав.",
     responses={
         200: {"description": "Задача успешно обновлена."},
-        401: {"description": "Пользователь не авторизован."},
         403: {"description": "Нет прав на изменение задачи."},
         404: {"description": "Задача не найдена."},
     },
-    dependencies=[Depends(get_trip_by_permission(PermissionEnum.UPDATE))],
+    dependencies=[Depends(get_trip_by_permission(PermissionEnum.READ))],
 )
-async def update_task_in_trip(
+async def get_task_in_trip(
     task_id: int,
     task_service: Annotated[TaskService, Depends(get_task_service)],
 ) -> Task:
@@ -123,7 +116,6 @@ async def update_task_in_trip(
     description="Удаление задачи внутри конкретной поездки, проверка прав",
     responses={
         204: {"description": "Задача успешно удалена."},
-        401: {"description": "Пользователь не авторизован."},
         403: {"description": "Нет прав на удаление задачи."},
         404: {"description": "Задача не найдена."},
     },
@@ -131,11 +123,13 @@ async def update_task_in_trip(
 )
 async def delete_task_in_trip(
     trip_id: int,
-    task_id: int,
-    user: Annotated[User, Depends(get_current_user)],
     task_service: Annotated[TaskService, Depends(get_task_service)],
 ) -> None:
-    await task_service.delete_task_in_trip(trip_id, task_id, user)
+    try:
+        await task_service.delete_task_in_trip(trip_id)
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Задача не найдена.")
+
 
 @router.get(
     "/categories",

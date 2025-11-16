@@ -33,6 +33,9 @@ class TaskCreateSchema(BaseModel):
     due_time: datetime
     status: TaskStatusEnum
     categories_ids: list[int] | None = None
+    is_common: bool
+
+
 
 
 class TaskTemplateCondition(BaseModel):
